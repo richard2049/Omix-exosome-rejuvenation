@@ -68,9 +68,9 @@ tissue measurements require confirmed animal identities.*
 Analyses that link plasma and tissue require a verified animal-level map and
 sufficient matched samples. The plasma matrix also requires a map from
 acquisition runs to samples before its columns can be treated as individual
-animals. Mediation would also require causal assumptions
-beyond sample identity. The macaque transcript matrix needs a verified feature
-map before it can support gene- or pathway-level analysis.
+animals. Mediation would also require causal assumptions beyond sample
+identity. The macaque transcript matrix needs a verified feature map before it
+can support gene- or pathway-level analysis.
 [Data linkage](docs/data_linkage.md) · [Scientific limitations](docs/scientific_limitations.md)
 
 ![Animal-linkage and mediation estimability guardrail](docs/assets/estimability_guardrail.png)

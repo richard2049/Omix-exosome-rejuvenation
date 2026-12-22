@@ -1742,15 +1742,16 @@ def _evidence_row(
             "missing_author_key": default_key or "not_required",
         }
     estimable = bool(_bool_series(df, "estimable", default=False).any())
-    descriptive = not estimable and bool(
-        (
-            _bool_series(df, "available")
-            & (_numeric(df, "evidence_level") > 0)
-            & df.get("reason_code", pd.Series("", index=df.index)).eq("PLASMA_REPLICATE_STRUCTURE_UNRESOLVED")
-        ).any()
+    # Descriptive tables carry results (level > 0) without an estimable inference.
+    described = df.loc[_bool_series(df, "available") & (_numeric(df, "evidence_level") > 0)]
+    descriptive = (
+        not estimable
+        and _first_text(described, "reason_code") == "PLASMA_REPLICATE_STRUCTURE_UNRESOLVED"
     )
+    if descriptive:
+        df = described
     level = int(_numeric_max(df, "evidence_level", default=0))
-    reason_code = "PLASMA_REPLICATE_STRUCTURE_UNRESOLVED" if descriptive else _first_text(df, "reason_code", "OK" if estimable else "NON_ESTIMABLE_UNSPECIFIED")
+    reason_code = _first_text(df, "reason_code", "OK" if estimable else "NON_ESTIMABLE_UNSPECIFIED")
     author_key = _first_text(df, "missing_author_key", default_key)
     if estimable and (not author_key or str(author_key).strip().lower() in {"nan", "none"}):
         author_key = "not_required"
@@ -1845,11 +1846,10 @@ def _claim_limitation(
 
 
 def plot_public_data_ceiling_matrix(results_dir: Path, out_dir: Path) -> FigureRecord:
-    # Runs before v0.3.1 have no block table; show their sample-level table instead.
-    plasma_source = max(
-        ((name, _read_table(results_dir, name)) for name in ("plasma_block_contrasts.csv", "plasma_biomarkers.csv")),
-        key=lambda item: not item[1].empty,
-    )
+    plasma_source = ("plasma_block_contrasts.csv", _read_table(results_dir, "plasma_block_contrasts.csv"))
+    if plasma_source[1].empty:
+        # Runs before v0.3.1 have only the sample-level table.
+        plasma_source = ("plasma_biomarkers.csv", _read_table(results_dir, "plasma_biomarkers.csv"))
     sources = {
         "Macaque rejuvenation": ("rejuvenation_by_tissue.csv", _read_table(results_dir, "rejuvenation_by_tissue.csv")),
         "Plasma association": plasma_source,

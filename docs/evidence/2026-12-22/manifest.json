@@ -3,7 +3,7 @@
   "command": [
     "python",
     "-m",
-    "src.plasma_blocks",
+    "src.plasma_block_evidence",
     "--plasma-csv",
     "<data-root>/OMIX007581-01.csv",
     "--sample-level",
@@ -14,6 +14,7 @@
     "<output-dir>"
   ],
   "settings": {
+    "min_feature_and_column_coverage": 0.5,
     "block_size": 4,
     "min_observed_per_block": 2,
     "fold_threshold": 1.5,
@@ -55,24 +56,20 @@
   ],
   "source_files": [
     {
-      "path": "src/plasma_blocks.py",
-      "sha256_lf": "876c39de0f62c5567502e340330d53fc611c7e9bd7a4e38ab851fdf84336d2f8"
+      "path": "src/plasma_block_evidence.py",
+      "sha256_lf": "52ffe132bc5a795e4a1b02067490cfc9959ba97edd9e6995a8038bf96820b685"
     },
     {
-      "path": "src/plasma_axis.py",
-      "sha256_lf": "e5f25b78d90f7b78147f3a02ecf4775fe2528de782c19b08a021672e1e9eb09f"
+      "path": "src/plasma_blocks.py",
+      "sha256_lf": "40f8a569b94ddeaa92251d26a11af41588bbd3630c4b033ffcf67502e3ecec3a"
     },
     {
       "path": "src/reason_codes.py",
       "sha256_lf": "8884bf73ea544c0bc7dd2a347b8d589a4875eaefa45f06c2cd659af3679dd22e"
     },
     {
-      "path": "src/rejuvenation.py",
-      "sha256_lf": "6ea7a6948477106dcf575640389d21216238d32e31cb0cb9d4873553e3db331a"
-    },
-    {
       "path": "src/run_pipeline.py",
-      "sha256_lf": "c9e9cf9d046594d39bfe229d976234058e47151f07fca7248feda4d4717d8604"
+      "sha256_lf": "b02e7dcd2054dae0cdd5594a76ebbeba4c2943bf5bdefc49c642ec615cd939dd"
     }
   ],
   "software": {

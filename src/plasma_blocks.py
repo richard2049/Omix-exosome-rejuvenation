@@ -10,34 +10,22 @@ p-values are calibrated only if the two sex-specific differences are
 independent and normal with a common mean and variance, which one block per
 sex and group cannot verify. A technical shift shared by both sexes of a group
 makes it reject too often.
-
-Rebuild the public evidence tables from an existing run with::
-
-    python -m src.plasma_blocks --plasma-csv <OMIX007581-01.csv> \
-        --sample-level results/plasma_biomarkers.csv \
-        --axis-scores results/plasma_age_axis_scores.csv \
-        --output-dir <folder>
 """
 from __future__ import annotations
 
-import argparse
-import hashlib
-import json
-import platform
 from itertools import combinations
-from pathlib import Path
 from typing import Iterable, Optional, Sequence
 
 import numpy as np
 import pandas as pd
-import scipy
-import statsmodels
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
 from .reason_codes import (
+    AUTHOR_KEY_NOT_REQUIRED,
     AUTHOR_KEY_PLASMA_RUN_MAP,
     INSUFFICIENT_GROUP_SAMPLE_SIZE,
+    NO_ESTIMABLE_FEATURES,
     PLASMA_REPLICATE_STRUCTURE_UNRESOLVED,
 )
 
@@ -56,7 +44,6 @@ BLOCK_SIZE = 4
 MIN_OBSERVED_PER_BLOCK = 2
 BLOCK_DF = 1
 T_CRITICAL = float(stats.t.ppf(0.975, BLOCK_DF))
-FOLD_THRESHOLD = 1.5
 
 # P21767 has no gene name in the deposit; UniProt names it HBA_MACFA.
 MARKER_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -65,23 +52,6 @@ MARKER_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("FGA~FGG", "P68109", "A0A2K5TY00"),
     ("FGB~FGG", "A0A7N9IB48", "A0A2K5TY00"),
 )
-# Hemoglobin subunits, red-cell proteins and platelet granule proteins.
-HANDLING_ACCESSIONS = frozenset(
-    {
-        "P21767",
-        "P68223",
-        "A0A2K5UCT8",
-        "A0A2K5X7W4",
-        "A0A2K5WZX3",
-        "A0A2K5UN69",
-        "A0A2K5WMT6",
-        "A0A2K5VRI0",
-        "A0A7N9DCM6",
-        "A0A7N9D5L6",
-        "G7P5K7",
-    }
-)
-HANDLING_SYMBOL_PREFIXES = ("KRT", "IGH", "IGK", "IGL", "HBA", "HBB")
 
 SAMPLE_LEVEL_COLUMNS = {
     "log2_fold_change": "sample_level_log2_fold_change",
@@ -219,7 +189,7 @@ def compute_block_contrasts(
                 "descriptive_unit": DESCRIPTIVE_UNIT,
                 "method": CONTRAST_METHOD,
                 "claim_class": "observed_association",
-                "evidence_level": 1,
+                "evidence_level": available.astype(int).to_numpy(),
                 "n_used": counts.sum(axis=1).to_numpy(),
                 "ci_low": np.nan,
                 "ci_high": np.nan,
@@ -243,7 +213,9 @@ def compute_block_contrasts(
             DESCRIPTIVE_REASON,
             f"Fewer than {int(min_observed_per_block)} observed values in at least one block.",
         )
-        frame["missing_author_key"] = AUTHOR_KEY_PLASMA_RUN_MAP
+        frame["missing_author_key"] = np.where(
+            frame["available"], AUTHOR_KEY_PLASMA_RUN_MAP, AUTHOR_KEY_NOT_REQUIRED
+        )
         frames.append(frame)
     return adjust_block_p_values(pd.concat(frames, ignore_index=True))
 
@@ -325,13 +297,16 @@ def _descriptive_fields(frame: pd.DataFrame, method: str, reason: str) -> pd.Dat
     if "available" not in out.columns:
         out["available"] = True
     out["estimable"] = False
-    out["reason"] = reason
-    out["reason_code"] = PLASMA_REPLICATE_STRUCTURE_UNRESOLVED
-    out["missing_author_key"] = AUTHOR_KEY_PLASMA_RUN_MAP
+    described = out["available"]
+    out["reason"] = np.where(
+        described, reason, "Not computed: this matrix lacks the values that the metric compares."
+    )
+    out["reason_code"] = np.where(described, PLASMA_REPLICATE_STRUCTURE_UNRESOLVED, NO_ESTIMABLE_FEATURES)
+    out["missing_author_key"] = np.where(described, AUTHOR_KEY_PLASMA_RUN_MAP, AUTHOR_KEY_NOT_REQUIRED)
     out["method"] = method
     out["ci_low"] = np.nan
     out["ci_high"] = np.nan
-    out["evidence_level"] = 1
+    out["evidence_level"] = described.astype(int)
     return out
 
 
@@ -453,155 +428,3 @@ def describe_replicate_structure(
     return _descriptive_fields(
         out, STRUCTURE_METHOD, "Describes the replicate structure; does not establish its cause."
     )
-
-
-def rank_example_proteins(table: pd.DataFrame, *, contrast: str = "GES_vs_V") -> pd.DataFrame:
-    """Rank illustrative proteins by a fixed rule that uses no p-value.
-
-    Eligible: complete in every released column, a gene symbol carried by one
-    released accession, the same direction in both sexes, and not a hemoglobin,
-    red-cell, platelet, keratin or immunoglobulin protein. Rank by the smaller
-    of the two absolute sex-specific differences.
-    """
-    handling = table["feature_id"].isin(HANDLING_ACCESSIONS) | table["gene_name"].str.upper().str.startswith(
-        HANDLING_SYMBOL_PREFIXES
-    )
-    eligible = (
-        table["contrast"].eq(contrast)
-        & table["complete_all_columns"]
-        & table["gene_symbol_unique_in_release"]
-        & table["same_direction"]
-        & ~handling
-    )
-    ranked = table.loc[eligible].sort_values("smaller_abs_difference", ascending=False, kind="stable").copy()
-    ranked["example_rank"] = np.arange(1, len(ranked) + 1)
-    return ranked.reset_index(drop=True)
-
-
-def summarize_contrasts(table: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate the block table and both sensitivity analyses, one row per contrast."""
-    rows = []
-    for contrast, sub in table.groupby("contrast", sort=False):
-        family = sub.loc[sub["in_block_test_family"]]
-        covered = family.loc[family["available"]]
-        complete = covered.loc[covered["complete_blocks"]]
-        partial = covered.loc[~covered["complete_blocks"]]
-        large = covered["same_direction"] & covered["smaller_abs_difference"].ge(np.log2(FOLD_THRESHOLD))
-        significant = covered.loc[covered["sample_level_fdr_significant"]]
-        gap = (covered["mean_difference"] - covered["sample_level_log2_fold_change"]).abs()
-        rows.append(
-            {
-                "contrast": contrast,
-                "is_primary": bool(sub["is_primary"].iloc[0]),
-                "n_accessions": len(family),
-                "n_coverage_rule": len(covered),
-                "share_same_direction_coverage_rule": covered["same_direction"].mean(),
-                "n_complete": len(complete),
-                "share_same_direction_complete": complete["same_direction"].mean(),
-                "n_same_direction_1_5_fold_both_sexes": int(large.sum()),
-                "sample_level_n_fdr_below_0_05": int(family["sample_level_fdr_significant"].sum()),
-                "sample_level_n_without_sex_term": int(family["sample_level_covariates_used"].eq("none").sum()),
-                "sample_level_n_fdr_in_coverage_rule": len(significant),
-                "sample_level_share_fdr_same_direction": significant["same_direction"].mean(),
-                "max_abs_effect_gap_complete": gap.loc[complete.index].max(),
-                "max_abs_effect_gap_incomplete": gap.loc[partial.index].max(),
-                "block_test_n_tested": int(covered["block_test_available"].sum()),
-                "block_test_n_fdr_below_0_05": int(covered["block_q_value"].lt(0.05).sum()),
-                "block_test_min_q_value": covered["block_q_value"].min(),
-            }
-        )
-    return pd.DataFrame(rows)
-
-
-def _file_record(path: Path) -> dict[str, object]:
-    data = path.read_bytes()
-    return {"file": path.name, "sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data)}
-
-
-def _source_record(path: Path) -> dict[str, str]:
-    """Hash source text with LF endings so the value is the same on every checkout."""
-    data = path.read_bytes().replace(b"\r\n", b"\n")
-    return {"path": f"src/{path.name}", "sha256_lf": hashlib.sha256(data).hexdigest()}
-
-
-def build_evidence(
-    plasma_csv: Path, sample_level_csv: Path, axis_scores_csv: Path, output_dir: Path, *, n_examples: int = 5
-) -> pd.DataFrame:
-    """Write the aggregate plasma block tables and their manifest."""
-    from . import plasma_axis, reason_codes, rejuvenation, run_pipeline
-
-    released, annotations = run_pipeline.load_plasma_proteomics_csv(plasma_csv, return_annotations=True)
-    meta = run_pipeline.build_plasma_metadata_from_columns(list(released.columns))
-    filtered = run_pipeline.clean_plasma_matrix(released)
-    block = compute_block_contrasts(filtered, meta, feature_annotations=annotations)
-    table = attach_sample_level(block, pd.read_csv(sample_level_csv, keep_default_na=False, na_values=[""]))
-    summary = summarize_contrasts(table)
-
-    ranked = rank_example_proteins(table)
-    chosen = ranked.head(int(n_examples)).set_index("feature_id")["example_rank"]
-    examples = table.loc[
-        table["feature_id"].isin(chosen.index) & table["contrast"].isin(["GES_vs_V", "WT_vs_V"]),
-        ["feature_id", "gene_name", "contrast", "difference_F", "difference_M", "mean_difference"],
-    ].copy()
-    examples.insert(0, "example_rank", examples["feature_id"].map(chosen))
-    examples["n_eligible"] = len(ranked)
-    examples = examples.sort_values(["example_rank", "contrast"])
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    outputs = {
-        "plasma_block_contrast_summary.csv": summary,
-        "plasma_block_example_proteins.csv": examples,
-        "plasma_replicate_structure.csv": describe_replicate_structure(released, filtered, meta),
-        "plasma_age_axis_by_block.csv": summarize_axis_by_block(pd.read_csv(axis_scores_csv)),
-    }
-    for name, frame in outputs.items():
-        frame.to_csv(output_dir / name, index=False, lineterminator="\n")
-    manifest = {
-        "analysis": "OMIX007581 plasma block description with two conditional sensitivity analyses",
-        "command": [
-            "python", "-m", "src.plasma_blocks",
-            "--plasma-csv", f"<data-root>/{plasma_csv.name}",
-            "--sample-level", f"<results>/{sample_level_csv.name}",
-            "--axis-scores", f"<results>/{axis_scores_csv.name}",
-            "--output-dir", "<output-dir>",
-        ],
-        "settings": {
-            "block_size": BLOCK_SIZE,
-            "min_observed_per_block": MIN_OBSERVED_PER_BLOCK,
-            "fold_threshold": FOLD_THRESHOLD,
-            "contrasts": [list(contrast) for contrast in DEFAULT_CONTRASTS],
-            "n_examples": int(n_examples),
-        },
-        "inputs": [_file_record(path) for path in (plasma_csv, sample_level_csv, axis_scores_csv)],
-        "source_files": [
-            _source_record(Path(module))
-            for module in (
-                __file__, plasma_axis.__file__, reason_codes.__file__, rejuvenation.__file__, run_pipeline.__file__
-            )
-        ],
-        "software": {
-            "python": platform.python_version(),
-            "numpy": np.__version__,
-            "pandas": pd.__version__,
-            "scipy": scipy.__version__,
-            "statsmodels": statsmodels.__version__,
-        },
-        "outputs": [_file_record(output_dir / name) for name in outputs],
-    }
-    (output_dir / "manifest.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
-    return summary
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Rebuild the public plasma block evidence tables.")
-    parser.add_argument("--plasma-csv", type=Path, required=True, help="Released OMIX007581-01.csv.")
-    parser.add_argument("--sample-level", type=Path, required=True, help="plasma_biomarkers.csv from a run.")
-    parser.add_argument("--axis-scores", type=Path, required=True, help="plasma_age_axis_scores.csv from a run.")
-    parser.add_argument("--output-dir", type=Path, required=True)
-    args = parser.parse_args()
-    summary = build_evidence(args.plasma_csv, args.sample_level, args.axis_scores, args.output_dir)
-    print(summary.T.to_string())
-
-
-if __name__ == "__main__":
-    main()

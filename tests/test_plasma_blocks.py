@@ -6,20 +6,22 @@ import pandas as pd
 import pytest
 from scipy import stats
 
+from src.plasma_block_evidence import rank_example_proteins
 from src.plasma_blocks import (
     adjust_block_p_values,
     attach_sample_level,
     compute_block_contrasts,
     describe_replicate_structure,
-    rank_example_proteins,
     summarize_axis_by_block,
 )
 from src.reason_codes import (
+    AUTHOR_KEY_NOT_REQUIRED,
     AUTHOR_KEY_PLASMA_RUN_MAP,
     INSUFFICIENT_GROUP_SAMPLE_SIZE,
     PLASMA_REPLICATE_STRUCTURE_UNRESOLVED,
 )
 from src.rejuvenation import compute_plasma_protein_contrasts
+from src.run_pipeline import _save_plasma_block_table
 
 GROUPS = ["Y", "V", "WT", "GES"]
 PRIMARY = [("GES_vs_V", "GES", "V")]
@@ -113,6 +115,8 @@ def test_sparse_block_is_unavailable_and_not_imputed():
     sparse = result.loc[("GES_vs_V", "P00000")]
     assert not bool(sparse["available"]) and not bool(sparse["block_test_available"])
     assert sparse["reason_code"] == INSUFFICIENT_GROUP_SAMPLE_SIZE
+    assert sparse["missing_author_key"] == AUTHOR_KEY_NOT_REQUIRED
+    assert sparse["evidence_level"] == 0
     assert sparse[["difference_F", "difference_M", "mean_difference", "block_p_value", "block_q_value"]].isna().all()
     assert bool(result.loc[("WT_vs_V", "P00000"), "available"])
 
@@ -196,8 +200,7 @@ def test_structure_diagnostic_separates_blocks_from_independent_columns():
     assert abs(value(independent, "within_block_mean_r")) < 0.1
     # Balanced design under independence: 24 of 31 degrees of freedom lie within blocks.
     assert value(independent, "within_block_median_share") == pytest.approx(24 / 31, abs=0.03)
-    shares = [value(blocked, f"{part}_median_share") for part in ("group", "sex", "group_by_sex", "within_block")]
-    assert shares[-1] < 0.05
+    assert value(blocked, "within_block_median_share") < 0.05
 
 
 def test_shared_missingness_compares_the_same_block_with_the_other_sex():
@@ -209,6 +212,9 @@ def test_shared_missingness_compares_the_same_block_with_the_other_sex():
     # Six identical FGES pairs (1) and three MGES pairs sharing nothing (0).
     assert observed["within_block_mean_jaccard"] == pytest.approx(6 / 9)
     assert observed["same_group_other_sex_mean_jaccard"] == 0.0
+    marker = table.set_index("metric").loc["HBA~HBB_r"]
+    assert not marker["available"]
+    assert marker["evidence_level"] == 0 and marker["missing_author_key"] == AUTHOR_KEY_NOT_REQUIRED
 
 
 def test_example_rule_filters_and_ranks_by_the_smaller_sex_difference():
@@ -225,3 +231,13 @@ def test_example_rule_filters_and_ranks_by_the_smaller_sex_difference():
     annotations = pd.DataFrame({"feature_id": list(genes), "gene_name": list(genes.values())})
     ranked = rank_example_proteins(compute_block_contrasts(expr, meta, feature_annotations=annotations))
     assert ranked["feature_id"].tolist() == ["both", "big_one_sex"]
+
+
+def test_unexpected_block_layout_is_written_as_a_structured_stub(tmp_path):
+    expr, meta = _blocks(3, seed=24), _meta()
+    path = tmp_path / "plasma_block_contrasts.csv"
+    _save_plasma_block_table(path, "m", lambda: compute_block_contrasts(expr.drop(columns="FGES_4"), meta))
+    row = pd.read_csv(path).iloc[0]
+    assert not row["available"] and not row["estimable"]
+    assert row["reason_code"] == "SCHEMA_REQUIREMENT_MISSING"
+    assert "one to one" in row["reason"]

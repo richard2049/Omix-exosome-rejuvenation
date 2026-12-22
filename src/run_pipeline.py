@@ -20,7 +20,7 @@ import inspect
 import re
 from dataclasses import asdict
 from pathlib import Path
-from typing import Tuple, Optional, Any, Dict, List, Sequence
+from typing import Callable, Tuple, Optional, Any, Dict, List, Sequence
 
 import numpy as np
 import pandas as pd
@@ -336,6 +336,21 @@ def _result_stub(
     if extra:
         row.update(extra)
     return _ensure_standard_schema(pd.DataFrame([row]), method=method, evidence_level=0)
+
+
+def _save_plasma_block_table(path: Path, method: str, build: Callable[[], pd.DataFrame]) -> None:
+    """Write one block-level plasma table, or a structured stub if the block layout is absent."""
+    try:
+        table = build()
+    except ValueError as exc:
+        logger.warning("%s: block description unavailable: %s", path.name, exc)
+        table = _result_stub(
+            reason=f"Plasma block description unavailable: {exc}",
+            method=method,
+            extra={"reason_code": SCHEMA_REQUIREMENT_MISSING},
+        )
+    _ensure_standard_schema(table, method=method).to_csv(path, index=False)
+    logger.info("Saved plasma block table to: %s", path)
 
 
 def _build_mediation_stub(
@@ -2413,20 +2428,6 @@ def run(cfg: PipelineConfig) -> None:
     )
 
     # ---- Primary plasma result: descriptive sex-by-group block differences ----
-    def save_plasma_block_table(filename: str, method: str, build) -> None:
-        try:
-            table = build()
-        except (KeyError, ValueError) as exc:
-            logger.warning("%s not produced: %s", filename, exc)
-            table = _result_stub(
-                reason=f"Plasma block description unavailable: {exc}",
-                method=method,
-                extra={"reason_code": SCHEMA_REQUIREMENT_MISSING},
-            )
-        path = cfg.results_dir / filename
-        _ensure_standard_schema(table, method=method).to_csv(path, index=False)
-        logger.info("Saved plasma block table to: %s", path)
-
     def build_plasma_block_contrasts() -> pd.DataFrame:
         block = compute_block_contrasts(
             prim_plasma_expr,
@@ -2437,11 +2438,11 @@ def run(cfg: PipelineConfig) -> None:
         )
         return block if plasma_biomarkers.empty else attach_sample_level(block, plasma_biomarkers)
 
-    save_plasma_block_table(
-        "plasma_block_contrasts.csv", PLASMA_BLOCK_METHOD, build_plasma_block_contrasts
+    _save_plasma_block_table(
+        cfg.results_dir / "plasma_block_contrasts.csv", PLASMA_BLOCK_METHOD, build_plasma_block_contrasts
     )
-    save_plasma_block_table(
-        "plasma_replicate_structure.csv",
+    _save_plasma_block_table(
+        cfg.results_dir / "plasma_replicate_structure.csv",
         PLASMA_STRUCTURE_METHOD,
         lambda: describe_replicate_structure(released_plasma_expr, prim_plasma_expr, prim_plasma_meta),
     )
@@ -2558,10 +2559,14 @@ def run(cfg: PipelineConfig) -> None:
     logger.info("Saved oriented plasma age-state axis scores to: %s", plasma_axis_scores_path)
     logger.info("Saved oriented plasma age-state loadings to: %s", plasma_axis_loadings_path)
     logger.info("Saved oriented plasma age-state summary to: %s", plasma_axis_summary_path)
-    save_plasma_block_table(
-        "plasma_age_axis_by_block.csv",
+    _save_plasma_block_table(
+        cfg.results_dir / "plasma_age_axis_by_block.csv",
         PLASMA_AXIS_BLOCK_METHOD,
-        lambda: summarize_axis_by_block(plasma_axis_scores),
+        lambda: (
+            summarize_axis_by_block(plasma_axis_scores)
+            if plasma_axis_estimable
+            else _result_stub(reason=plasma_axis_reason, method=PLASMA_AXIS_BLOCK_METHOD)
+        ),
     )
 
     if {"sample_id", "plasma_age_axis_score"}.issubset(plasma_axis_scores.columns):

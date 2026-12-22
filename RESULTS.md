@@ -1,12 +1,11 @@
 # Results: What the Public OMIX Data Currently Support
 
 These results come from the corrected September 2026 full-profile run, except
-the block-level plasma results in Section 3, which come from the
-[December 2026 plasma analysis](docs/evidence/2026-12-22/README.md) of the same
-input matrix. The
-[evidence snapshot](docs/evidence/2026-09-26/README.md) contains the aggregate
-tables and run provenance. The [source audit](docs/data_refresh.md) documents
-how public records were reconciled.
+the block-level plasma results in Section 3. Those come from a [December 2026
+analysis](docs/evidence/2026-12-22/README.md) of the same plasma matrix. The
+[September evidence snapshot](docs/evidence/2026-09-26/README.md) contains the
+aggregate tables and run provenance. The [source audit](docs/data_refresh.md)
+documents how public records were reconciled.
 
 ## Executive Interpretation
 
@@ -14,10 +13,12 @@ The controls-only clock tracked chronological age in held-out animals. The
 SRC-versus-vehicle estimate was slightly older-like and uncertain. None of
 the 39 tissues met the prespecified family-wise threshold.
 
-The plasma samples form eight blocks of strongly correlated profiles, so
-plasma differences are reported at block level as descriptive results. The
-macaque SRC and mouse SRC-exosome responses showed some directional
-agreement, with wide uncertainty that suggests treating them as exploratory. The available data leave mediation, cargo transfer, and the fraction attributable to exosomes unresolved.
+The plasma samples form eight blocks of strongly correlated profiles, so plasma
+differences are reported at block level as descriptive results. The macaque SRC
+and mouse SRC-exosome responses showed some directional agreement, with wide
+uncertainty that suggests treating them as exploratory. The available data
+leave mediation, cargo transfer, and the fraction attributable to exosomes
+unresolved.
 
 ## 1. Transcriptomic Aging Signal
 
@@ -75,37 +76,40 @@ and [tissue contrasts](docs/evidence/2026-09-26/rejuvenation_by_tissue.csv).
 The naming rule produces 24 candidate aliases among 32 plasma samples, but none
 is an author-confirmed cross-modal identity. The corrected run therefore has
 zero high-confidence overlapping animals and withholds plasma-to-tissue
-correlation. If the plasma columns are repeated measurements, a one-to-one match between
-columns and animals may not exist. A map from columns to specimens and
-animals, with acquisition records, would settle both questions. Until then, a conservative approach reporting plasma results at block level remains the most reasonable decision.
+correlation. If the plasma columns are repeated measurements, a one-to-one
+match between columns and animals may not exist. A map from columns to
+specimens and animals, with acquisition records, would settle both questions.
+Until then, a conservative approach reporting plasma results at block level
+remains the most reasonable decision.
 
-**Replicate structure.** The 32 plasma columns form eight blocks of four,
-one per sex and group. After centering each protein, profiles within a block
-correlate at 0.81 on average, against -0.10 for the same group in the other
-sex. For a typical protein, 42% of the variation lies between blocks beyond
-what group and sex explain, and 7% lies within blocks. Within blocks, the two
-hemoglobin subunits (r = -0.48) and the three fibrinogen chains (r = -0.02
-to 0.24) show no positive association beyond that of unrelated protein
-pairs. Columns of the same block also tend to lack values for the same
-proteins: across all 3,608 released rows, the mean Jaccard similarity of
-their missing-value sets is 0.49, against 0.29 for the same group in the
-other sex. These observations establish the block pattern, not its cause.
-Shared processing, pooling, repeated measurement, and biological similarity
-all remain possible. The released files do not say how the columns were produced,
-and the original article reports six to eight monkeys per group for its blood
-analyses. The current analysis therefore uses the block as its unit of
-description.
+**Replicate structure.** The 32 plasma columns form eight blocks of four, one
+per sex and group. After centering each protein, profiles within a block
+correlate at 0.81 on average (1,862 proteins with complete data), against -0.10
+for the same group in the other sex. The median share of a protein's variation
+is 42% between blocks, beyond what group and sex explain, and 7% within blocks.
+Within blocks, the two hemoglobin subunits (r = -0.48) and the three fibrinogen
+chains (r = -0.02 to 0.24) show no unusually strong positive association: every
+value is below 0.36, the 95th percentile of all protein pairs. Columns of the
+same block also tend to lack values for the same proteins: across all 3,608
+released rows, the mean Jaccard similarity of their missing-value sets is 0.49,
+against 0.29 for the same group in the other sex. These observations establish
+the block pattern, not its cause. Shared processing, pooling, repeated
+measurement, and biological similarity all remain possible. The released files
+do not say how the columns were produced, and the original article reports six
+to eight monkeys per group for its blood analyses. The current analysis
+therefore uses the block as its unit of description.
 
 **Protein differences (primary result).** For each protein, the difference
-between block means is reported separately in females and males. For
-`GES - V`, 2,706 of 3,047 protein accessions had at least two values in every
-block, a pragmatic coverage rule, and 2,068 had complete data. The female and
-male differences pointed the same way for 61.9% of the 2,706 and 64.9% of the
-2,068. For 384 accessions, both sexes changed at least 1.5-fold in the same
-direction. For `WT - V`, the sexes agreed in direction for 42.7% of 2,909
-accessions. These are descriptions of the released matrix. Agreement between
-sexes can also arise from processing shared by both blocks of a group, and
-animal-level uncertainty cannot be estimated from the released records.
+between block means is reported separately in females and males. For `GES - V`
+(SRC minus vehicle), 2,706 of the 3,047 protein accessions analyzed in
+September had at least two values in every block, a pragmatic coverage rule,
+and 2,068 had complete data. The female and male differences pointed the same
+way for 61.9% of the 2,706 and 64.9% of the 2,068. For 384 accessions, both
+sexes changed at least 1.5-fold in the same direction. For `WT - V` (WTC minus
+vehicle), the sexes agreed in direction for 42.7% of 2,909 accessions. These
+are descriptions of the released matrix. Agreement between sexes can also arise
+from processing shared by both blocks of a group, and animal-level uncertainty
+cannot be estimated from the released records.
 
 Five proteins illustrate the largest consistent `GES - V` differences:
 
@@ -117,15 +121,15 @@ Five proteins illustrate the largest consistent `GES - V` differences:
 | C1QA | A0A2K5WJV6 | +1.44 / +1.45 | -0.03 / -0.57 | Secreted |
 | ANGPTL3 | A0A2K5UDC5 | +1.43 / +1.80 | +0.44 / -0.51 | Secreted |
 
-They were selected by a rule fixed before the ranking was inspected and
-without using p-values: complete data in all 32 columns, a gene symbol
-assigned to one accession, the same direction in both sexes, and no
-hemoglobin, red-cell, platelet, keratin, or immunoglobulin protein. The 999
-eligible accessions were ranked by the smaller of their two sex-specific
-differences. Choosing the largest differences tends to overstate their size.
-ANO10 and USO1 are not classical secreted proteins, so sample handling or
-protein identification may explain their signal. All five are candidates for
-follow-up, not validated biomarkers.
+They were selected by a rule fixed before the ranking was inspected and without
+using p-values: complete data in all 32 columns, a gene symbol assigned to one
+accession, the same direction in both sexes, and no hemoglobin, red-cell,
+platelet, keratin, or immunoglobulin protein. The 999 eligible accessions were
+ranked by the smaller of their two sex-specific differences. Choosing the
+largest differences tends to overstate their size. Locations are UniProt
+annotations. ANO10 and USO1 are not classical secreted proteins, so sample
+handling or protein identification may explain their signal. All five are
+candidates for follow-up, not validated biomarkers.
 
 The September sample-level analysis is kept as a documented sensitivity
 analysis and is described after the age-state axis. The original
@@ -145,25 +149,25 @@ analyzed the same three contrasts with each of the 32 columns treated as a
 separate animal. Each protein was fitted by ordinary least squares on log2
 abundance, with treatment group and sex as terms (4, 13, and 4 accessions
 across the three contrasts had one sex only and no sex term),
-heteroskedasticity-robust (HC3) standard errors, and Benjamini–Hochberg correction within each
-contrast. A protein needed at least three observed values per group. This
-analysis is retained because it answers a specific question: what would the
-evidence be if every column were an independent animal? Its p-values are
-valid only under that assumption.
+heteroskedasticity-robust (HC3) standard errors, and Benjamini–Hochberg
+correction within each contrast. A protein needed at least three observed
+values per group. This analysis is retained because it answers a specific
+question: what would the evidence be if every column were an independent
+animal? Its p-values are valid only under that assumption.
 
-The two analyses estimate the same differences. On the 2,068 `GES - V`
-accessions with complete data, their effect sizes agree to rounding; with
-missing values they can differ by up to 0.49 log2 units. The sample-level
-analysis adds a measure of uncertainty based on variation among columns. Of
-its 1,333 `GES - V` accessions, 1,292 met the block coverage rule, and 95% of
-those changed in the same direction in both sexes. The sample-level model
-favors such proteins by construction, because disagreement between sexes
-enlarges its error term. Its direction-stability check, in which all 250
-tested accessions kept their sign, resampled columns within blocks. It
-therefore measured how stable the estimate is to resampling columns, not
-whether animals agree.
+The sample-level effect estimates the average of the female and male
+differences. On the 2,068 `GES - V` accessions with complete data, the two
+values agree to rounding; with missing values they can differ by up to 0.49
+log2 units. The sample-level analysis adds a measure of uncertainty based on
+variation among columns. Of the 1,333 `GES - V` accessions below FDR 0.05,
+1,292 met the block coverage rule, and 95% of those changed in the same
+direction in both sexes. The sample-level model favors such proteins by
+construction, because disagreement between sexes enlarges its error term. Its
+direction-stability check, in which all 250 tested accessions kept their sign,
+resampled columns within blocks. It therefore measured how stable the estimate
+is to resampling columns, not whether animals agree.
 
-The sample-level counts overstated the evidence if the columns were actually
+The sample-level counts overstate the evidence if the columns are actually
 repeats. They could become the appropriate basis for inference only if the
 depositors confirm that each column is a separate animal, and shared
 processing within blocks would then still need to be modeled. The September
@@ -193,9 +197,10 @@ degree of freedom, that result is not evidence that treatment had no effect.
 | `WT - V` below FDR 0.05 | Not tested | 489 of 3,166 | 0 of 2,909 |
 | `GES - WT` below FDR 0.05 | Not tested | 1,398 of 3,037 | 0 of 2,643 |
 
-The two sensitivity analyses reach opposite conclusions because they assume
-different independent units. The released records cannot say which
-assumption holds, so neither supports a significance claim.
+The two sensitivity analyses give very different counts because they assume
+different independent units, and the block test has very little power. The
+released records cannot say which assumption holds, so neither supports a
+significance claim.
 
 Block-level evidence from the [contrast summary](docs/evidence/2026-12-22/plasma_block_contrast_summary.csv),
 [replicate structure](docs/evidence/2026-12-22/plasma_replicate_structure.csv),
