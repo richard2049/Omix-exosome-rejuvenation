@@ -68,6 +68,16 @@ from .plasma_axis import (
     build_oriented_plasma_aging_axis,
     correlate_plasma_axis_with_delta_age,
 )
+from .plasma_blocks import (
+    AXIS_METHOD as PLASMA_AXIS_BLOCK_METHOD,
+    CONTRAST_METHOD as PLASMA_BLOCK_METHOD,
+    DEFAULT_CONTRASTS as PLASMA_BLOCK_CONTRASTS,
+    STRUCTURE_METHOD as PLASMA_STRUCTURE_METHOD,
+    attach_sample_level,
+    compute_block_contrasts,
+    describe_replicate_structure,
+    summarize_axis_by_block,
+)
 from .attribution import (
     assign_group_stage_age,
     build_mouse_exosome_metadata,
@@ -108,6 +118,8 @@ from .linkage_audit import (
 from .reason_codes import (
     METHOD_RUNTIME_FAILURE,
     PLASMA_LINKAGE_CONFIDENCE_MISSING,
+    PLASMA_REPLICATE_STRUCTURE_UNRESOLVED,
+    SCHEMA_REQUIREMENT_MISSING,
     annotate_reason_fields,
 )
 
@@ -2044,6 +2056,7 @@ def run(cfg: PipelineConfig) -> None:
         return_annotations=True,
     )
     prim_plasma_meta = build_plasma_metadata_from_columns(list(prim_plasma_expr.columns))
+    released_plasma_expr = prim_plasma_expr
     prim_plasma_expr = clean_plasma_matrix(
         prim_plasma_expr,
         min_feature_non_nan_frac=0.5,
@@ -2378,11 +2391,13 @@ def run(cfg: PipelineConfig) -> None:
         available=not plasma_biomarkers.empty,
         estimable=not plasma_biomarkers.empty,
         reason=(
-            "Small plasma groups (n=8 each) and incompletely documented source normalization; "
-            "interpret treatment-associated protein contrasts as exploratory."
-            if not plasma_biomarkers.empty and n_plasma_samples < 50
-            else ("" if not plasma_biomarkers.empty else "No plasma protein contrasts could be estimated.")
+            f"Sample-level sensitivity: p-values assume the {n_plasma_samples} released columns are "
+            "independent animals, which the source does not document. Source normalization is also "
+            "incompletely documented."
+            if not plasma_biomarkers.empty
+            else "No plasma protein contrasts could be estimated."
         ),
+        reason_code=None if plasma_biomarkers.empty else PLASMA_REPLICATE_STRUCTURE_UNRESOLVED,
         n_used=n_plasma_samples,
         method="pairwise_ols_hc3_log2_abundance_group_sex",
         evidence_level=1 if not plasma_biomarkers.empty else 0,
@@ -2395,6 +2410,40 @@ def run(cfg: PipelineConfig) -> None:
     logger.info(
         "Plasma groups: %s",
         prim_plasma_meta.get("group", pd.Series(dtype=str)).value_counts().to_dict(),
+    )
+
+    # ---- Primary plasma result: descriptive sex-by-group block differences ----
+    def save_plasma_block_table(filename: str, method: str, build) -> None:
+        try:
+            table = build()
+        except (KeyError, ValueError) as exc:
+            logger.warning("%s not produced: %s", filename, exc)
+            table = _result_stub(
+                reason=f"Plasma block description unavailable: {exc}",
+                method=method,
+                extra={"reason_code": SCHEMA_REQUIREMENT_MISSING},
+            )
+        path = cfg.results_dir / filename
+        _ensure_standard_schema(table, method=method).to_csv(path, index=False)
+        logger.info("Saved plasma block table to: %s", path)
+
+    def build_plasma_block_contrasts() -> pd.DataFrame:
+        block = compute_block_contrasts(
+            prim_plasma_expr,
+            prim_plasma_meta,
+            feature_annotations=plasma_feature_annotations,
+            contrasts=getattr(cfg, "plasma_treatment_contrasts", None) or PLASMA_BLOCK_CONTRASTS,
+            primary_contrast=getattr(cfg, "plasma_primary_contrast", "GES_vs_V"),
+        )
+        return block if plasma_biomarkers.empty else attach_sample_level(block, plasma_biomarkers)
+
+    save_plasma_block_table(
+        "plasma_block_contrasts.csv", PLASMA_BLOCK_METHOD, build_plasma_block_contrasts
+    )
+    save_plasma_block_table(
+        "plasma_replicate_structure.csv",
+        PLASMA_STRUCTURE_METHOD,
+        lambda: describe_replicate_structure(released_plasma_expr, prim_plasma_expr, prim_plasma_meta),
     )
 
     # The legacy all-sample PC1 state is retired. The reference-trained axis
@@ -2509,6 +2558,11 @@ def run(cfg: PipelineConfig) -> None:
     logger.info("Saved oriented plasma age-state axis scores to: %s", plasma_axis_scores_path)
     logger.info("Saved oriented plasma age-state loadings to: %s", plasma_axis_loadings_path)
     logger.info("Saved oriented plasma age-state summary to: %s", plasma_axis_summary_path)
+    save_plasma_block_table(
+        "plasma_age_axis_by_block.csv",
+        PLASMA_AXIS_BLOCK_METHOD,
+        lambda: summarize_axis_by_block(plasma_axis_scores),
+    )
 
     if {"sample_id", "plasma_age_axis_score"}.issubset(plasma_axis_scores.columns):
         merge_cols = ["sample_id", "plasma_age_axis_score"]

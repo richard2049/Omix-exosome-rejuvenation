@@ -25,13 +25,14 @@ transcriptomic rejuvenation.**
 
 ## Evidence at a Glance
 
-Results from the [corrected September 2026 full-data run](docs/evidence/2026-09-26/README.md).
+Results from the [corrected September 2026 full-data run](docs/evidence/2026-09-26/README.md);
+the plasma row comes from the [December 2026 block-level analysis](docs/evidence/2026-12-22/README.md).
 
 | Analysis | Evidence status | Finding |
 |---|---|---|
 | Transcriptomic clock | **Observed** | On held-out controls, the Ridge model gave Spearman `r = 0.87` and an animal-balanced mean absolute error of `3.47` years. Predictions compressed the age range. |
 | Tissue treatment contrasts | **Observed, uncertain** | The global SRC-minus-vehicle estimate was `+0.46` years (95% CI `-0.76` to `1.61`). None of the 39 tissue comparisons passed correction for multiple testing. |
-| Plasma proteomics | **Exploratory** | The median SRC score shifted toward the young reference (`-1.69` units versus vehicle). The interval crossed zero, and the young–old reference difference was uncertain. |
+| Plasma proteomics | **Exploratory** | The 32 released columns form eight strongly correlated sex-by-group blocks of four. SRC-minus-vehicle differences pointed the same way in both sexes for 62% of 2,706 proteins. How columns relate to individual animals is undocumented, so animal-level uncertainty is not estimable. |
 | Macaque–mouse comparison | **Exploratory** | Three organ-compatible tissue pairs showed positive directional alignment (`C = 0.73`), with a wide interval and permutation `p = 0.285`. |
 | Macaque methylation | **Not estimable** | Mammal40 assay identifiers lack a verified map to biological samples. |
 | Plasma–tissue association and mediation | **Not estimable** | Plasma and tissue samples lack confirmed matches to the same animals. |
@@ -65,7 +66,9 @@ tissue measurements require confirmed animal identities.*
 ## Evidence and Claim Boundaries
 
 Analyses that link plasma and tissue require a verified animal-level map and
-sufficient matched samples. Mediation would also require causal assumptions
+sufficient matched samples. The plasma matrix also requires a map from
+acquisition runs to samples before its columns can be treated as individual
+animals. Mediation would also require causal assumptions
 beyond sample identity. The macaque transcript matrix needs a verified feature
 map before it can support gene- or pathway-level analysis.
 [Data linkage](docs/data_linkage.md) · [Scientific limitations](docs/scientific_limitations.md)

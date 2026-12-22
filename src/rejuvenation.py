@@ -1111,8 +1111,10 @@ def compute_plasma_protein_contrasts(
     Each protein is analysed on a log2 scale with a pairwise OLS model adjusted
     for sex when both sexes are represented. HC3 covariance and t-based
     intervals protect the small-cohort inference from equal-variance
-    assumptions. The plasma sample is the statistical unit; no plasma-to-tissue
-    or plasma-to-animal linkage is required or implied.
+    assumptions. This is a sensitivity analysis: it treats every released
+    column as an independent animal, which OMIX007581 does not document. The
+    primary description is ``src.plasma_blocks.compute_block_contrasts``. No
+    plasma-to-tissue linkage is required or implied.
     """
     required_meta = {"sample_id", "group", "sex"}
     missing_meta = required_meta - set(plasma_meta.columns)

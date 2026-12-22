@@ -12,7 +12,7 @@ is estimable; those decisions follow the
 | Dataset | Organism and modality | Repository role | Current interpretation boundary |
 |---|---|---|---|
 | `OMIX007580` | Macaque bulk transcriptomics across tissues | Primary age-model and tissue treatment-effect analysis | Released rows currently lack recoverable gene identities; prediction is possible with anonymous variables, but gene, pathway, orthology, mechanism, and target interpretation is blocked |
-| `OMIX007581` | Macaque plasma proteomics | Exploratory within-plasma treatment contrasts and a `Y/V` reference-trained age-state axis | Exact upstream normalization is not documented; cross-modal animal integration separately requires an explicit plasma-to-animal key |
+| `OMIX007581` | Macaque plasma proteomics | Exploratory within-plasma treatment contrasts and a `Y/V` reference-trained age-state axis | Exact upstream normalization is not documented; cross-modal animal integration separately requires an explicit plasma-to-animal key. The 32 columns form eight sex-by-group blocks of strongly correlated profiles; whether columns are individual animals, pools, or repeated runs is undocumented |
 | `OMIX007582` | Macaque Mammal40 DNA methylation | Intended orthogonal validation layer | Biological validation is blocked without a technical-to-biological sample map |
 | `OMIX007583` | Macaque ovary expression subset | Targeted validation and naming support | Intervention-era `O_V` and stage control `O_C` must remain distinct |
 | `OMIX007586` | Macaque hippocampus expression subset | Targeted validation and strongest article-to-OMIX naming bridge | Supports subset validation, not a new independent cohort |

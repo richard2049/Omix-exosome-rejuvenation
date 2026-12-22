@@ -354,7 +354,8 @@ def build_oriented_plasma_aging_axis(
         "available": True,
         "estimable": True,
         "reason": (
-            "Small plasma cohort; axis is an age-state orientation of PC1, not causal evidence."
+            "Small plasma cohort; axis is an age-state orientation of PC1, not causal evidence. "
+            "The interval and permutation p-value assume independent plasma columns and a fixed axis."
             if len(score_df) < 50
             else ""
         ),

@@ -1,0 +1,107 @@
+{
+  "analysis": "OMIX007581 plasma block description with two conditional sensitivity analyses",
+  "command": [
+    "python",
+    "-m",
+    "src.plasma_blocks",
+    "--plasma-csv",
+    "<data-root>/OMIX007581-01.csv",
+    "--sample-level",
+    "<results>/plasma_biomarkers.csv",
+    "--axis-scores",
+    "<results>/plasma_age_axis_scores.csv",
+    "--output-dir",
+    "<output-dir>"
+  ],
+  "settings": {
+    "block_size": 4,
+    "min_observed_per_block": 2,
+    "fold_threshold": 1.5,
+    "contrasts": [
+      [
+        "GES_vs_V",
+        "GES",
+        "V"
+      ],
+      [
+        "WT_vs_V",
+        "WT",
+        "V"
+      ],
+      [
+        "GES_vs_WT",
+        "GES",
+        "WT"
+      ]
+    ],
+    "n_examples": 5
+  },
+  "inputs": [
+    {
+      "file": "OMIX007581-01.csv",
+      "sha256": "5e9ee404aed57930910ed3502d9fa22fcf735860aa9defaa19d00495aff4da77",
+      "size_bytes": 1247594
+    },
+    {
+      "file": "plasma_biomarkers.csv",
+      "sha256": "1180cd8eabe44e7a184c92b1fe64f070e763fcd7c4b62b6c0a74de82a4dacbce",
+      "size_bytes": 5467150
+    },
+    {
+      "file": "plasma_age_axis_scores.csv",
+      "sha256": "0add308a5252d6336976ef5c6860e5428654c2660e13e6048c8286675181a779",
+      "size_bytes": 11219
+    }
+  ],
+  "source_files": [
+    {
+      "path": "src/plasma_blocks.py",
+      "sha256_lf": "876c39de0f62c5567502e340330d53fc611c7e9bd7a4e38ab851fdf84336d2f8"
+    },
+    {
+      "path": "src/plasma_axis.py",
+      "sha256_lf": "e5f25b78d90f7b78147f3a02ecf4775fe2528de782c19b08a021672e1e9eb09f"
+    },
+    {
+      "path": "src/reason_codes.py",
+      "sha256_lf": "8884bf73ea544c0bc7dd2a347b8d589a4875eaefa45f06c2cd659af3679dd22e"
+    },
+    {
+      "path": "src/rejuvenation.py",
+      "sha256_lf": "6ea7a6948477106dcf575640389d21216238d32e31cb0cb9d4873553e3db331a"
+    },
+    {
+      "path": "src/run_pipeline.py",
+      "sha256_lf": "c9e9cf9d046594d39bfe229d976234058e47151f07fca7248feda4d4717d8604"
+    }
+  ],
+  "software": {
+    "python": "3.11.15",
+    "numpy": "2.4.3",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1",
+    "statsmodels": "0.14.6"
+  },
+  "outputs": [
+    {
+      "file": "plasma_block_contrast_summary.csv",
+      "sha256": "468374019d72bbb5ee60d2f4b5c17f758dcf785d8210dce7c68382449cda744d",
+      "size_bytes": 919
+    },
+    {
+      "file": "plasma_block_example_proteins.csv",
+      "sha256": "1410c57f63e6b9cdc735d2c1e41c011addef7dcea1384c1b4a43021d0888b52a",
+      "size_bytes": 1000
+    },
+    {
+      "file": "plasma_replicate_structure.csv",
+      "sha256": "9525d73701efdada8a3b53a7f6935e400df2f3592196b6ab0097b505ae3dbee7",
+      "size_bytes": 4871
+    },
+    {
+      "file": "plasma_age_axis_by_block.csv",
+      "sha256": "7b0bdc7edd15db878b1693376aa48e400657be2799f8ffad727f9d0a54d8ca1e",
+      "size_bytes": 913
+    }
+  ]
+}

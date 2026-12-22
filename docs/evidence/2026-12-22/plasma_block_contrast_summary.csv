@@ -1,0 +1,4 @@
+contrast,is_primary,n_accessions,n_coverage_rule,share_same_direction_coverage_rule,n_complete,share_same_direction_complete,n_same_direction_1_5_fold_both_sexes,sample_level_n_fdr_below_0_05,sample_level_n_without_sex_term,sample_level_n_fdr_in_coverage_rule,sample_level_share_fdr_same_direction,max_abs_effect_gap_complete,max_abs_effect_gap_incomplete,block_test_n_tested,block_test_n_fdr_below_0_05,block_test_min_q_value
+GES_vs_V,True,3047,2706,0.6193643754619365,2068,0.648936170212766,384,1333,4,1292,0.9535603715170279,4.117512507340049e-08,0.49257682481656295,2706,0,0.5251044563875674
+WT_vs_V,False,3166,2909,0.4269508422138192,2358,0.4296013570822731,64,489,13,455,1.0,4.425806632291085e-08,0.33796041861032233,2909,0,0.6014734466235296
+GES_vs_WT,False,3037,2643,0.635262958758986,2027,0.6630488406512087,410,1398,4,1322,0.9720121028744326,4.685484994437772e-08,0.5985208957850201,2643,0,0.5416255697459454

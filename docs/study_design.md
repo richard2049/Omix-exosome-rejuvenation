@@ -191,6 +191,9 @@ plasma naming matches are now candidates rather than confirmed links.
 4. `data/RAW/data/OMIX007582-02.csv` and `data/RAW/data/OMIX007582_beta_matrix.csv` still have a `620` vs `643` sample-accounting mismatch. See `docs/OMIX007582_sample_map_audit.md`.
 5. `data/RAW/data/OMIX007580-02.csv` contains one anomalous `orig.ident` value, `58-MF-C-Trachea`, that should be audited before treating the file as perfectly clean metadata.
 6. Some page-1 / page-2 text in the extracted article still contains publisher-layout artifacts; section-level extraction is therefore preferable to naive whole-file reading.
+7. `OMIX007581` has four columns per sex and group whose profiles are strongly
+   correlated within each set, while the article reports six to eight monkeys
+   per group for blood analyses. The released files do not reconcile the two.
 
 ## Practical implications for this repo
 

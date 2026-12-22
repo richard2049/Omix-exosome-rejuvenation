@@ -25,6 +25,7 @@ from src.preprocessing import build_proxy_rejuvenation_score
 from src.plasma_axis import build_oriented_plasma_aging_axis, correlate_plasma_axis_with_delta_age
 from src.report_figures import (
     _claim_limitation,
+    _evidence_row,
     generate_report_figures,
     plot_evidence_ladder,
     plot_portfolio_estimability_guardrail,
@@ -1592,6 +1593,34 @@ def test_evidence_ladder_separates_within_plasma_from_linkage_dependent_claims()
         assert "Exploratory=1" in record.message
         assert "Not estimable=3" in record.message
         assert record.path.exists()
+
+
+def test_plasma_figures_use_the_descriptive_block_result_not_sample_level_counts():
+    with _workspace_tempdir() as tmpdir:
+        results_dir = Path(tmpdir)
+        pd.DataFrame([{"estimable": True, "fdr_significant": True, "evidence_level": 1}]).to_csv(
+            results_dir / "plasma_biomarkers.csv", index=False
+        )
+        blocks = pd.DataFrame(
+            [
+                {
+                    "available": True,
+                    "estimable": False,
+                    "is_primary": True,
+                    "same_direction": True,
+                    "evidence_level": 1,
+                    "reason_code": "PLASMA_REPLICATE_STRUCTURE_UNRESOLVED",
+                    "missing_author_key": "omix007581_acquisition_run_to_sample_column_map",
+                }
+            ]
+        )
+        blocks.to_csv(results_dir / "plasma_block_contrasts.csv", index=False)
+
+        row = _evidence_row("Plasma association", "plasma_block_contrasts.csv", blocks)
+        assert row["status"] == "descriptive"
+        assert row["limitation"] == "plasma replicate structure undocumented"
+        record = plot_evidence_ladder(results_dir, results_dir)
+        assert "Exploratory=1" in record.message
 
 
 def test_multimodal_figure_does_not_treat_candidate_mappings_as_valid_linkage():
