@@ -97,7 +97,7 @@ def plot_plasma_biomarker_ranking(
         score_col = "abs_log2_fold_change"
         value_col = "log2_fold_change"
         xlabel = "Adjusted log2 fold-change (GES - vehicle)"
-        title = "Treatment-associated plasma protein signals"
+        title = "Plasma protein differences (sample-level sensitivity)"
     # Legacy contract retained only so historical outputs remain renderable.
     elif "spearman_r" in df.columns:
         if "abs_r" not in df.columns:

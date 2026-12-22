@@ -29,8 +29,11 @@ organize outputs by scientific question; they are not evidence-strength ranks.
 | `global_rejuvenation_summary.csv` | Secondary across-tissue contrasts after averaging observations within each animal | Equal animal weight does not turn the clock endpoint into proof of biological rejuvenation |
 | `global_rejuvenation_clustered_sensitivity.csv` | Tissue-, age-, and sex-adjusted sensitivity with covariance clustered by animal | Model-dependent sensitivity, not the primary estimator |
 | `tissue_expression_effects.csv` | Historical filename for covariate-adjusted, per-tissue effects on `delta_age` for `SRC - vehicle` | This is a clock-outcome model, not gene-level differential expression |
-| `plasma_biomarkers.csv` | Accession-preserving plasma protein effects for primary `GES - V` and secondary `WT - V` / `GES - WT` contrasts | Exploratory within-plasma treatment associations; not validated rejuvenation biomarkers or therapeutic targets |
+| `plasma_block_contrasts.csv` | Female and male block differences, their mean, direction agreement, and coverage; the conditional block test is in the `block_*` columns | Primary plasma result, descriptive; `estimable` is false because animal-level uncertainty cannot be estimated |
+| `plasma_replicate_structure.csv` | Within- and between-block variation, shared missingness, and marker-pair diagnostics for the plasma matrix | Describes structure; does not establish its cause |
+| `plasma_biomarkers.csv` | Accession-preserving plasma protein effects for primary `GES - V` and secondary `WT - V` / `GES - WT` contrasts | Sample-level sensitivity that assumes independent animals; its p-values overstate the evidence if columns are repeated measurements. Not validated rejuvenation biomarkers or therapeutic targets |
 | `plasma_age_axis_summary.csv` | Plasma PC1 learned from young and vehicle references, oriented older-like, then projected onto WTC/SRC samples | Age-state axis, not a biological clock or causal mediator |
+| `plasma_age_axis_by_block.csv` | Shifts of the fitted plasma age-axis scores by sex | Descriptive; not tested |
 | `plasma_age_axis_delta_age_correlation.csv` | Linked plasma-axis versus tissue `delta_age` association | Conditional on animal linkage and sample size |
 | `cross_species_tissue_mapping.csv` | Run-specific copy of the tiered mouse-to-macaque anatomical contract | `organ_compatible` is not exact anatomical equivalence; `weak_context` cannot enter the primary summary |
 | `exosome_alignment_by_tissue.csv` | Pairwise macaque/mouse alignment with anatomical tier and analysis scope | Cross-species mechanism support only; weak-context rows are sensitivities |
@@ -55,6 +58,13 @@ FDR is calculated separately for each prespecified contrast. Protein accession
 is the stable feature identifier; gene symbol is annotation because symbols are
 not unique. The precise upstream normalization of `OMIX007581` remains
 `SOURCE_VERIFICATION_PENDING`.
+
+From `v0.3.1` this table is the sample-level sensitivity analysis. Its
+p-values, q-values, `fdr_significant`, and bootstrap stability columns
+assume that each released column is an independent animal. The primary
+plasma result is in `plasma_block_contrasts.csv`, which carries the
+sample-level effect size, p-value, and q-value beside the block differences
+for every September accession, so they can be compared row by row.
 
 For estimable mediation, `Total`, `ADE`, and `ACME` are the canonical effect
 fields and their `*_CI` columns contain effect-specific bootstrap intervals.

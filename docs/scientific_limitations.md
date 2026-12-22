@@ -14,7 +14,7 @@ The guarded workflow can support:
 - evaluation of a macaque transcriptomic age model and uncertainty-aware
   tissue treatment effects;
 - covariate-aware tissue expression analyses, subject to released metadata;
-- exploratory within-plasma treatment contrasts and separate plasma-to-animal linkage audits;
+- exploratory within-plasma treatment contrasts, described at the level of sex-by-group blocks, and separate plasma-to-animal linkage audits;
 - animal-level mediation as an exploratory analysis when its linkage and
   sample-support gate passes;
 - mouse `OMIX009283` comparisons as cross-species, non-causal mechanism
@@ -69,6 +69,10 @@ strength:
 
 - a complete `OMIX007581` plasma proteomics
   `sample_id -> animal_id -> group -> sex -> age` mapping;
+- a map from `OMIX007581` acquisition runs to the 32 released columns, and
+  from columns to specimens and animals, stating whether each column is an
+  individual animal, a pool, or a repeated measurement, with batch and
+  normalization records;
 - confirmation of the `OMIX007580` bulk RNA-seq
   `sample_id -> animal_id -> tissue -> group -> sex -> age` mapping;
 - an author- or repository-supplied ordered feature map for the released

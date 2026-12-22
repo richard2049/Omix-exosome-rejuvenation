@@ -13,10 +13,18 @@ you used. For the reported September results, also cite the
 | Corrected workflow merged | [PR #15](https://github.com/richard2049/Omix-exosome-rejuvenation/pull/15) integrated the workflow at `8abd9d0f968236093ae857ae076085ad59de361a` after the September run. |
 | Code baseline for release preparation | [PR #16](https://github.com/richard2049/Omix-exosome-rejuvenation/pull/16) added numerical and scientific checks at `8425dc7bb42aae79d5b10aebdb1ad76affb5050a`. |
 | Full-profile comparison, 20 November 2026 | A private run at `da62d6b` used the same 11 input hashes and effective settings. All shared values and statuses agreed across 34 tables. The mouse effect table gained three validation columns. |
+| Plasma block analysis, 22 December 2026 | `src.plasma_block_evidence` applied to the same `OMIX007581` matrix and the September protein and axis tables. The [manifest](evidence/2026-12-22/manifest.json) records input, source, and output hashes. No other analysis was rerun. |
 
 Exact replay of September requires the recorded source state and environment.
 The full reconstruction of those files and package builds remains unverified.
 The November run documents numerical agreement on the same inputs.
+
+## `v0.3.1`
+
+Reports plasma differences by sex-by-group block as the primary, descriptive
+result. The September sample-level analysis is kept as a sensitivity analysis
+with unchanged estimates, and a block-level test is added as a second one. All
+non-plasma results are unchanged from `v0.3.0`.
 
 ## `v0.3.0`
 

@@ -234,6 +234,7 @@ def _display_reason_code(value: object) -> str:
         "PLASMA_BULK_ANIMAL_LINKAGE_MISSING": "plasma-bulk link missing",
         "PLASMA_LINKAGE_CONFIDENCE_MISSING": "linkage confidence missing",
         "PLASMA_ANIMAL_LINKAGE_COLLISION": "plasma-animal linkage collision",
+        "PLASMA_REPLICATE_STRUCTURE_UNRESOLVED": "plasma replicate structure undocumented",
         "INSUFFICIENT_LINKED_ANIMALS": "insufficient linked animals",
         "OMIX007582_SENTRIX_SAMPLE_SHEET_MISSING": "Mammal40 sample sheet missing",
         "OMIX009284_PBMC_ONLY_FOR_ATTRIBUTION": "PBMC-only for attribution",
@@ -252,6 +253,8 @@ def _display_author_key(value: object) -> str:
     for part in parts:
         if part in {"not_required", ""}:
             labels.append("not required")
+        elif "omix007581_acquisition_run" in part:
+            labels.append("plasma acquisition run -> column key")
         elif "omix007581" in part:
             labels.append("plasma sample -> animal key")
         elif "omix007580" in part:
@@ -1052,7 +1055,7 @@ def plot_plasma_biomarkers(results_dir: Path, out_dir: Path, top_n: int = 15) ->
     )
     subtitle = "stable associations only" if not stable.empty else "top named associations"
     plot_title = (
-        "Treatment-Associated Plasma Protein Signals"
+        "Plasma Protein Differences, Sample-Level Sensitivity"
         if is_contrast_table
         else "Legacy Plasma Protein Associations"
     )
@@ -1064,7 +1067,8 @@ def plot_plasma_biomarkers(results_dir: Path, out_dir: Path, top_n: int = 15) ->
         0.0,
         -0.16,
         (
-            "Effects are within-plasma treatment associations, not rejuvenation biomarkers or therapeutic targets."
+            "Sensitivity analysis: intervals assume every released column is an independent animal.\n"
+            "Effects are treatment associations, not rejuvenation biomarkers or therapeutic targets."
             if is_contrast_table
             else "Legacy signed associations are shown only for historical output compatibility."
         ),
@@ -1166,7 +1170,7 @@ def plot_plasma_biomarker_categories(results_dir: Path, out_dir: Path, top_n: in
     ax.set_xlim(-(max_count + 1), max_count + 1)
     ax.set_xlabel("Number of top named plasma proteins")
     ax.set_title(
-        "Plasma Protein Categories by GES-Vehicle Effect"
+        "Plasma Protein Categories, Sample-Level Sensitivity"
         if is_contrast_table
         else "Legacy Plasma Protein Categories by Signed Association"
     )
@@ -1333,7 +1337,7 @@ def plot_oriented_plasma_age_axis(
     fig.text(
         0.02,
         0.89,
-        f"PC1 variance={explained_text}; GES shift label={shift_label}; treated fraction of old-young gap={fraction_text}; GES vs old-control p={p_text}.",
+        f"PC1 variance={explained_text}; GES shift label={shift_label}; treated fraction of old-young gap={fraction_text}; GES vs old-control p={p_text} if columns are independent animals.",
         color=MUTED,
         fontsize=9.0,
     )
@@ -1514,6 +1518,7 @@ def plot_sensitivity_robustness(results_dir: Path, out_dir: Path) -> FigureRecor
 def plot_evidence_ladder(results_dir: Path, out_dir: Path) -> FigureRecord:
     sources = _source_label(
         "rejuvenation_by_tissue.csv",
+        "plasma_block_contrasts.csv",
         "plasma_biomarkers.csv",
         "estimability_report.csv",
         "exosome_alignment_summary.csv",
@@ -1521,6 +1526,7 @@ def plot_evidence_ladder(results_dir: Path, out_dir: Path) -> FigureRecord:
     )
     out_path = out_dir / "report_evidence_ladder.png"
     rejuvenation = _read_table(results_dir, "rejuvenation_by_tissue.csv")
+    plasma_blocks = _read_table(results_dir, "plasma_block_contrasts.csv")
     plasma = _read_table(results_dir, "plasma_biomarkers.csv")
     estimability = _read_table(results_dir, "estimability_report.csv")
     alignment = _read_table(results_dir, "exosome_alignment_summary.csv")
@@ -1556,7 +1562,24 @@ def plot_evidence_ladder(results_dir: Path, out_dir: Path) -> FigureRecord:
         )
 
     tier = _first_text(estimability, "tier", "unlinked")
-    if plasma.empty or not _bool_series(plasma, "estimable", default=False).any():
+    plasma_described = plasma_blocks.loc[
+        _bool_series(plasma_blocks, "available") & _bool_series(plasma_blocks, "is_primary")
+    ]
+    if not plasma_described.empty:
+        n_same = int(_bool_series(plasma_described, "same_direction").sum())
+        rows.append(
+            {
+                "level": 1,
+                "claim": "Within-plasma treatment association",
+                "status": "Exploratory",
+                "detail": (
+                    f"Same GES-vehicle direction in both sexes for {n_same} of "
+                    f"{len(plasma_described)} proteins. Descriptive, not tested. "
+                    f"Cross-modal linkage remains {tier}."
+                ),
+            }
+        )
+    elif plasma.empty or not _bool_series(plasma, "estimable", default=False).any():
         rows.append(
             {
                 "level": 1,
@@ -1581,7 +1604,7 @@ def plot_evidence_ladder(results_dir: Path, out_dir: Path) -> FigureRecord:
                 "claim": "Within-plasma treatment association",
                 "status": "Exploratory",
                 "detail": (
-                    f"Primary GES-vehicle contrast: {n_fdr} FDR-significant and "
+                    f"Sample-level sensitivity, assuming independent columns: {n_fdr} FDR-significant and "
                     f"{n_stable_named} bootstrap-stable named proteins. "
                     f"Cross-modal linkage remains {tier}."
                 ),
@@ -1711,6 +1734,7 @@ def _evidence_row(
         return {
             "claim": label,
             "source": filename,
+            "status": "blocked",
             "estimable": False,
             "evidence_level": 0,
             "reason_code": "DATA_FILE_UNAVAILABLE",
@@ -1718,6 +1742,14 @@ def _evidence_row(
             "missing_author_key": default_key or "not_required",
         }
     estimable = bool(_bool_series(df, "estimable", default=False).any())
+    # Descriptive tables carry results (level > 0) without an estimable inference.
+    described = df.loc[_bool_series(df, "available") & (_numeric(df, "evidence_level") > 0)]
+    descriptive = (
+        not estimable
+        and _first_text(described, "reason_code") == "PLASMA_REPLICATE_STRUCTURE_UNRESOLVED"
+    )
+    if descriptive:
+        df = described
     level = int(_numeric_max(df, "evidence_level", default=0))
     reason_code = _first_text(df, "reason_code", "OK" if estimable else "NON_ESTIMABLE_UNSPECIFIED")
     author_key = _first_text(df, "missing_author_key", default_key)
@@ -1726,6 +1758,7 @@ def _evidence_row(
     return {
         "claim": label,
         "source": filename,
+        "status": "estimable" if estimable else ("descriptive" if descriptive else "blocked"),
         "estimable": estimable,
         "evidence_level": level,
         "reason_code": reason_code,
@@ -1761,6 +1794,8 @@ def _claim_limitation(
 
     if label == "Plasma association":
         n_used = int(_numeric_max(df, "n_used", default=0))
+        if str(reason_code) == "PLASMA_REPLICATE_STRUCTURE_UNRESOLVED":
+            return "sample-level sensitivity; column independence undocumented"
         if str(reason_code) == "LOW_SAMPLE_SIZE_CAUTION" or n_used < 50:
             return f"small plasma cohort (n={n_used})"
         return "association ranking only; not causal"
@@ -1811,9 +1846,13 @@ def _claim_limitation(
 
 
 def plot_public_data_ceiling_matrix(results_dir: Path, out_dir: Path) -> FigureRecord:
+    plasma_source = ("plasma_block_contrasts.csv", _read_table(results_dir, "plasma_block_contrasts.csv"))
+    if plasma_source[1].empty:
+        # Runs before v0.3.1 have only the sample-level table.
+        plasma_source = ("plasma_biomarkers.csv", _read_table(results_dir, "plasma_biomarkers.csv"))
     sources = {
         "Macaque rejuvenation": ("rejuvenation_by_tissue.csv", _read_table(results_dir, "rejuvenation_by_tissue.csv")),
-        "Plasma association": ("plasma_biomarkers.csv", _read_table(results_dir, "plasma_biomarkers.csv")),
+        "Plasma association": plasma_source,
         "Linked mediation": ("mediation_summary.csv", _read_table(results_dir, "mediation_summary.csv")),
         "Exosome alignment": ("exosome_alignment_summary.csv", _read_table(results_dir, "exosome_alignment_summary.csv")),
         "Methylation validation": (
@@ -1868,7 +1907,7 @@ def plot_public_data_ceiling_matrix(results_dir: Path, out_dir: Path) -> FigureR
         values = [
             _wrapped(row.claim, 23),
             str(level),
-            "estimable" if bool(row.estimable) else "blocked",
+            row.status,
             _wrapped(row.limitation, 22),
             _wrapped(_display_author_key(row.missing_author_key), 30),
         ]

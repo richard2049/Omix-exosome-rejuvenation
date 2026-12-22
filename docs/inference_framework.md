@@ -110,6 +110,20 @@ Canonical artifact:
 
 - `estimability_report.csv`
 
+### Sensitivity analyses under unverified assumptions
+
+An analysis that is valid only under an assumption the available records
+cannot confirm may be reported as a sensitivity analysis when it:
+
+- names the assumption and the record that would confirm it;
+- is presented after the primary analysis and labeled as conditional;
+- reports what the data show about the assumption;
+- does not raise the evidence state of any claim.
+
+The plasma contrasts are the current example. The sample-level analysis
+assumes that each `OMIX007581` column is an independent animal, and the block
+test assumes that the sex-by-group blocks are independent units.
+
 ---
 
 ## 3. Mediation Requirements

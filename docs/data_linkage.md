@@ -13,7 +13,7 @@ sample names therefore cannot substitute for demonstrated biological identity.
 |---|---|
 | Transcriptomic age model | Animal, with repeated tissues kept within the same validation fold |
 | Tissue treatment effect | Animal within tissue |
-| Plasma protein treatment contrasts | Plasma sample; group and sex come from the released sample alias, while cross-modal animal identity is not required or implied |
+| Plasma protein treatment contrasts | Sex-by-group block of four released columns; group and sex come from the released sample alias. Differences are descriptive. Two conditional sensitivities assume independent columns or independent blocks |
 | Plasma-to-tissue association | Linked animal |
 | Mediation | One valid analytical row per linked animal unless repeated structure is modeled explicitly |
 | Cross-species alignment | Tissue and contrast after explicit species-aware matching; not individual linkage |

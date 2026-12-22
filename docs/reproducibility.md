@@ -132,14 +132,37 @@ and concordant group and sex. It rejects the complete manifest on checksum,
 schema, duplication, collision, or concordance failure and records the outcome
 in `results/plasma_linkage_manifest_audit.csv`.
 
-The plasma protein analysis is independent of that cross-modal gate. It uses
-the released plasma sample aliases as the within-assay unit, applies `log2` to
-strictly positive abundances, and fits the prespecified `GES - V`, `WT - V`,
-and `GES - WT` contrasts with sex adjustment and HC3 covariance. FDR is
-controlled separately per contrast. The plasma age-state PCA is fitted only on
-young and vehicle-reference samples; WTC and SRC samples are projected without
-refitting. Exact upstream normalization provenance for `OMIX007581` remains
-`SOURCE_VERIFICATION_PENDING`.
+The plasma protein analysis is independent of that cross-modal gate. It applies
+`log2` to strictly positive abundances and reports the prespecified `GES - V`,
+`WT - V`, and `GES - WT` contrasts as differences between block means,
+separately for females and males, with the sex-by-group block as the unit of
+description. A protein needs at least two observed values in every block of the
+contrast; no values are imputed, and results are also given for proteins with
+complete data. No significance test is attached to this primary result. The
+plasma age-state PCA is fitted only on young and vehicle-reference samples; WTC
+and SRC samples are projected without refitting, and its group shift is
+reported by sex without a test. Exact upstream normalization provenance for
+`OMIX007581` remains `SOURCE_VERIFICATION_PENDING`.
+
+The earlier sample-level analysis is retained as a sensitivity analysis and
+is still computed by the pipeline. It treats each released column as an
+independent animal: per protein, ordinary least squares on `log2` abundance
+with group and sex terms, HC3 covariance, t-based intervals, and FDR
+controlled separately per contrast, for proteins with at least three
+observed values per group. Its direction-stability bootstrap resamples
+columns within group-by-sex cells for the 250 top-ranked proteins of each
+contrast. These settings are unchanged from `v0.3.0`. Its results are
+written to `plasma_biomarkers.csv` and are valid only if the columns are
+independent animals; the replicate-structure diagnostic reports what the
+data show about that condition. Sample-level significance is not used to
+support any stated finding.
+
+A second sensitivity analysis tests the mean of the female and male
+differences on one degree of freedom, with FDR controlled separately per
+contrast over the same accessions. Its p-values assume two independent,
+normal differences with a common mean and variance. The tests include a
+simulated technical shift shared by both sexes of a group, which makes this
+calculation reject too often. It is not used to support any stated finding.
 
 ## Repository Workflow and Local Data
 
@@ -192,10 +215,25 @@ and source state. Compare the outputs to the snapshot by contrast and tissue
 labels, checking estimates, intervals, counts, and reason codes. The snapshot's
 hashes identify the archived files. Any comparison using a different source
 state or environment should state the differences and report numerical agreement
-explicitly. See [release provenance](release.md) for the historical source limits.
+explicitly. From `v0.3.1`, the `reason` and `reason_code` text of the plasma
+sample-level and age-axis tables differs from September by design; their
+estimates do not. See [release provenance](release.md) for the historical source limits.
 
 See [figure provenance](assets/README.md) for regenerating the three README
 figures from reviewed full-profile results.
+
+## Rebuild the Plasma Block Evidence
+
+The [December plasma tables](evidence/2026-12-22/README.md) can be rebuilt from
+the released matrix and two tables of a full run:
+
+```bash
+python -m src.plasma_block_evidence \
+  --plasma-csv /path/to/OMIX007581-01.csv \
+  --sample-level results/plasma_biomarkers.csv \
+  --axis-scores results/plasma_age_axis_scores.csv \
+  --output-dir /path/to/output
+```
 
 ## Optional Audit Workflows
 
