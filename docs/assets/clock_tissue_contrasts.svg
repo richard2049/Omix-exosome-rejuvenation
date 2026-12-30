@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="688" viewBox="0 0 1000 688" role="img" aria-labelledby="title description">
+  <title id="title">Transcriptomic age and SRC treatment in macaques</title>
+  <desc id="description">Age prediction used control animals for training. Eight of 39 tissue comparisons are shown with pointwise bootstrap intervals. No tissue passed correction for multiple testing.</desc>
+  <rect width="1000" height="688" fill="#fff"/>
+  <g font-family="sans-serif" font-size="19" fill="#1f2933">
+    <g font-size="24" font-weight="bold">
+      <text x="26" y="37" fill="#2563eb">A</text>
+      <text x="62" y="37">Predicting age from macaque tissue RNA</text>
+      <text x="26" y="214" fill="#0f766e">B</text>
+      <text x="62" y="214">Age deviation in 8 of 39 tissues</text>
+    </g>
+    <g font-size="16">
+      <circle cx="604" cy="207" r="6" fill="#0f766e"/>
+      <text x="618" y="213">Lower with SRCs</text>
+      <circle cx="798" cy="207" r="6" fill="#b45309"/>
+      <text x="812" y="213">Higher with SRCs</text>
+    </g>
+    <g transform="translate(26 58)">
+      <rect width="168" height="116" rx="7" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="12" y="28" font-size="18" font-weight="bold">Inputs</text>
+      <g font-size="16" fill="#64748b">
+        <text x="12" y="55">Tissue RNA</text>
+        <text x="12" y="77">Chronological age</text>
+      </g>
+      <path d="M168 58H191 M184 52L191 58L184 64" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <g transform="translate(221 58)">
+      <rect width="168" height="116" rx="7" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="12" y="28" font-size="18" font-weight="bold">Clock</text>
+      <g font-size="16" fill="#64748b">
+        <text x="12" y="55">Ridge regression</text>
+        <text x="12" y="77">44 controls</text>
+        <text x="12" y="99">Grouped by animal</text>
+      </g>
+      <path d="M168 58H191 M184 52L191 58L184 64" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <g transform="translate(416 58)">
+      <rect width="168" height="116" rx="7" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="12" y="28" font-size="18" font-weight="bold">Validation</text>
+      <g font-size="16" fill="#64748b">
+        <text x="12" y="55">Held-out controls</text>
+        <text x="12" y="77">Spearman ρ = 0.87</text>
+        <text x="12" y="99">MAE = 3.47 years</text>
+      </g>
+      <path d="M168 58H191 M184 52L191 58L184 64" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <g transform="translate(611 58)">
+      <rect width="168" height="116" rx="7" fill="#f8fafc" stroke="#0f766e" stroke-width="2.5"/>
+      <text x="12" y="28" font-size="18" font-weight="bold">Age deviation</text>
+      <g font-size="16" fill="#64748b">
+        <text x="12" y="55">Predicted age</text>
+        <text x="12" y="77">minus known age</text>
+        <text x="12" y="99">60 animals total</text>
+      </g>
+      <path d="M168 58H191 M184 52L191 58L184 64" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <g transform="translate(806 58)">
+      <rect width="168" height="116" rx="7" fill="#f8fafc" stroke="#0f766e" stroke-width="2.5"/>
+      <text x="12" y="28" font-size="18" font-weight="bold">Tissue contrast</text>
+      <g font-size="16" fill="#64748b">
+        <text x="12" y="55">SRC minus vehicle</text>
+        <text x="12" y="77">Bootstrap CI</text>
+        <text x="12" y="99">by animal</text>
+      </g>
+    </g>
+    <g font-size="18" font-weight="bold" fill="#1f2933">
+      <text x="26" y="254">Tissue</text>
+      <text x="458" y="254" text-anchor="middle">SRC minus vehicle (years)</text>
+      <text x="974" y="254" text-anchor="end">Estimate (95% CI)</text>
+    </g>
+    <path d="M206 267V601H710" fill="none" stroke="#1f2933" stroke-width="1.5"/>
+    <path d="M242 268V600 M314 268V600 M386 268V600 M530 268V600 M602 268V600 M674 268V600" stroke="#e5e7eb"/>
+    <path d="M458 268V600" stroke="#1f2933" stroke-width="2"/>
+    <g id="Hippocampus" transform="translate(0 291)">
+      <text x="26" y="6">Hippocampus</text>
+      <line x1="493.82" x2="665.80" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M493.82 -6V6 M665.80 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="582.78" cy="0" r="7" fill="#b45309" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">1.73 (0.50 to 2.89)</text>
+    </g>
+    <g id="Stomach" transform="translate(0 332)">
+      <text x="26" y="6">Stomach</text>
+      <line x1="443.73" x2="629.65" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M443.73 -6V6 M629.65 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="546.15" cy="0" r="7" fill="#b45309" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">1.22 (−0.20 to 2.38)</text>
+    </g>
+    <g id="Left_ventricle" transform="translate(0 373)">
+      <text x="26" y="6">Left ventricle</text>
+      <line x1="452.25" x2="633.12" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M452.25 -6V6 M633.12 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="542.84" cy="0" r="7" fill="#b45309" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">1.18 (−0.08 to 2.43)</text>
+    </g>
+    <g id="Pancreas" transform="translate(0 414)">
+      <text x="26" y="6">Pancreas</text>
+      <line x1="464.58" x2="612.37" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M464.58 -6V6 M612.37 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="541.93" cy="0" r="7" fill="#b45309" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">1.17 (0.09 to 2.14)</text>
+    </g>
+    <g id="Duodenum" transform="translate(0 455)">
+      <text x="26" y="6">Duodenum</text>
+      <line x1="343.05" x2="511.10" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M343.05 -6V6 M511.10 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="427.93" cy="0" r="7" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">−0.42 (−1.60 to 0.74)</text>
+    </g>
+    <g id="PBMC_pellet" transform="translate(0 496)">
+      <text x="26" y="6">PBMC pellet</text>
+      <line x1="223.85" x2="605.02" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M223.85 -6V6 M605.02 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="423.21" cy="0" r="7" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">−0.48 (−3.25 to 2.04)</text>
+    </g>
+    <g id="Back_skin" transform="translate(0 537)">
+      <text x="26" y="6">Back skin</text>
+      <line x1="318.69" x2="523.98" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M318.69 -6V6 M523.98 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="418.76" cy="0" r="7" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">−0.54 (−1.93 to 0.92)</text>
+    </g>
+    <g id="Trachea_4" transform="translate(0 578)">
+      <text x="26" y="6">Trachea 4</text>
+      <line x1="247.35" x2="448.02" y1="0" y2="0" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M247.35 -6V6 M448.02 -6V6" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="355.55" cy="0" r="7" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>
+      <text x="974" y="6" text-anchor="end">−1.42 (−2.93 to −0.14)</text>
+    </g>
+    <g font-size="18" fill="#1f2933" text-anchor="middle">
+      <text x="242" y="626">−3</text>
+      <text x="314" y="626">−2</text>
+      <text x="386" y="626">−1</text>
+      <text x="458" y="626">0</text>
+      <text x="530" y="626">1</text>
+      <text x="602" y="626">2</text>
+      <text x="674" y="626">3</text>
+    </g>
+    <text x="26" y="667" font-size="18" fill="#64748b">Pointwise bootstrap intervals exclude zero in 3 of 39 tissues. None passed correction for multiple testing.</text>
+  </g>
+</svg>

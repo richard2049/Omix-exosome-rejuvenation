@@ -176,7 +176,9 @@ status, and interpretation note. The report set includes:
 - the oriented plasma aging axis;
 - analysis sensitivity summaries.
 
-Three report figures are curated separately for the public README:
+The report can export three PNGs to `docs/assets/`. The README uses the
+second and third PNGs directly. Its first figure is a separate
+[SVG of the same clock and tissue results](assets/README.md#figure-1).
 
 | Asset | Source tables | Interpretation boundary |
 |---|---|---|
