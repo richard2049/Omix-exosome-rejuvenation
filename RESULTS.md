@@ -1,277 +1,348 @@
-# Results: What the Public OMIX Data Currently Support
+# OMIX Exosome Rejuvenation results
 
-These results come from the corrected September 2026 full-profile run, except
-the block-level plasma results in Section 3. Those come from a [December 2026
-analysis](docs/evidence/2026-12-22/README.md) of the same plasma matrix. The
-[September evidence snapshot](docs/evidence/2026-09-26/README.md) contains the
-aggregate tables and run provenance. The [source audit](docs/data_refresh.md)
-documents how public records were reconciled.
+The OMIX study includes RNA measurements from several tissues per macaque.
+We kept samples from the same animal together when evaluating the age
+prediction model. Each macaque was the unit of analysis when comparing
+tissue responses across treatment groups.
 
-## Executive Interpretation
+Tissue RNA predicted chronological age. The estimated differences between
+older macaques given senescence-resistant human mesenchymal progenitor
+cells (SRCs) and those given vehicle were too uncertain to establish
+transcriptomic rejuvenation. A separate mouse experiment tested SRC-derived
+exosomes. Their role in the macaque response remains unresolved.
 
-The controls-only clock tracked chronological age in held-out animals. The
-SRC-versus-vehicle estimate was slightly older-like and uncertain. None of
-the 39 tissues met the prespecified family-wise threshold.
-
-The plasma samples form eight blocks of strongly correlated profiles, so plasma
-differences are reported at block level as descriptive results. The macaque SRC
-and mouse SRC-exosome responses showed some directional agreement, with wide
-uncertainty that suggests treating them as exploratory. The available data
-leave mediation, cargo transfer, and the fraction attributable to exosomes
-unresolved.
+[Original study](https://doi.org/10.1016/j.cell.2025.05.021) ·
+[Study design](docs/study_design.md) · [Methods](docs/reproducibility.md#data-profiles) ·
+[Analysis provenance](#analysis-provenance)
 
 ## 1. Transcriptomic Aging Signal
 
-The Ridge transcriptomic clock was trained only on untreated reference groups
-and evaluated by nested, animal-grouped cross-fitting. The reference set
-contains 1,499 tissue samples from 44 animals; predictions cover 2,058 samples
-from 60 animals after one unresolved sample alias is excluded.
+**How accurately did tissue RNA predict age in held-out controls?**
 
-| Metric | Corrected full-profile value | Interpretation |
-|---|---:|---|
-| Animal-balanced MAE | 3.47 years | Mean absolute error after giving each held-out control animal equal weight |
-| Animal-balanced RMSE | 3.99 years | Error with greater weight on large deviations |
-| Pearson correlation | 0.83 | Positive linear age association |
-| Spearman correlation | 0.87 | Strong rank-order age association |
-| Calibration slope | 0.49 | Substantial compression of predictions toward the mean age |
+The clock predicted age with a **mean absolute error of 3.47 years**.
+Predictions compressed the age range. Each additional year of chronological
+age corresponded to an average increase of 0.49 years in predicted age.
 
-Across the historical and three frozen diagnostic partitions, all 20 outer
-fits had zero animal overlap and zero treated samples in training. Every fold
-selected the weakest prespecified Ridge penalty (`alpha = 0.0001`). This
-supports use of the model as an age-associated predictive reference, while the
-boundary selection and calibration compression remain important limitations.
-It does not, by itself, prove biological rejuvenation or establish causal
-treatment effects.
+We trained and evaluated a Ridge regression model on 1,499 tissue samples
+from 44 controls in `OMIX007580`. Including treated animals, we obtained
+predictions for 2,058 samples from 60 animals after excluding one sample
+with an unresolved animal identifier.
 
-Evidence from the [clock metrics](docs/evidence/2026-09-26/clock_metrics_primates.csv)
-and [fold audit](docs/evidence/2026-09-26/clock_fit_audit_primates.csv).
+| Measure in held-out controls | Estimate |
+| --- | ---: |
+| Mean absolute error | 3.47 years |
+| Root mean squared error | 3.99 years |
+| Pearson correlation | 0.83 |
+| Spearman rank correlation | 0.87 |
+| Calibration slope (predicted age against chronological age) | 0.49 |
+
+We averaged absolute and squared errors within each animal, then gave
+animals equal weight in both error measures. Correlations and the calibration
+slope use each animal’s mean predicted age across tissues.
+
+**Internal validation.** Nested cross-validation kept animals together
+during model selection and evaluation. Across the original five folds and
+three alternative partitions, all 20 outer fits excluded treated animals
+from training and had no animal overlap between training and validation.
+Every fit selected the weakest penalty tested (α = 0.0001). Whether a
+weaker penalty would improve prediction remains unknown. The anonymous
+RNA features support prediction but cannot identify genes or pathways.
+
+[Clock metrics](docs/evidence/2026-09-26/clock_metrics_primates.csv) ·
+[Fold audit](docs/evidence/2026-09-26/clock_fit_audit_primates.csv)
 
 ## 2. Tissue Treatment Contrasts
 
-The tissue analysis estimates animal-level treated-versus-control differences
-in cross-fitted `delta_age`. The global contrasts are uncertain:
+**Did older macaques given SRCs have lower transcriptomic age than those given vehicle?**
 
-| Contrast | Mean effect (years) | 95% pointwise bootstrap CI | Permutation p-value |
-|---|---:|---:|---:|
-| SRC minus vehicle | +0.46 | -0.76 to 1.61 | 0.476 |
-| WTC minus vehicle | +0.73 | -0.51 to 1.86 | 0.313 |
-| SRC minus WTC | -0.27 | -1.17 to 0.59 | 0.617 |
+None of the 39 tissue comparisons met the prespecified threshold after
+Bonferroni correction. Across tissues, the estimated SRC–vehicle difference was
+**+0.46 years** (95% confidence interval [CI] −0.76 to 1.61). The interval
+includes both lower and higher transcriptomic age in the SRC group.
 
-Among 39 primary tissue contrasts, seven point younger-like and 32 older-like.
-Pointwise intervals exclude zero for hippocampus and pancreas in the older-like
-direction and `Trachea_4` in the younger-like direction. Only hippocampus has a
-nominal permutation `p < 0.05`, and no tissue passes the prespecified primary
-family-wise correction. These are prioritization signals, not confirmed
-tissue-specific rejuvenation or aging effects.
+Age deviation (`delta_age`) is predicted age minus chronological age.
+A negative difference means that the first group had a lower mean age
+deviation than the second.
 
-The table reports the numbers of control and treated animals for each tissue.
-For follow-up, `signal_to_uncertainty` divides the effect magnitude by the
-confidence interval width.
+**Primary tissue comparisons.** Seven SRC–vehicle estimates were negative
+and 32 were positive. Pointwise 95% CIs excluded zero for hippocampus and
+pancreas in the positive direction and for `Trachea_4` in the negative
+direction. Only hippocampus had an unadjusted permutation p-value below 0.05.
 
-Evidence from the [global contrasts](docs/evidence/2026-09-26/global_rejuvenation_summary.csv)
-and [tissue contrasts](docs/evidence/2026-09-26/rejuvenation_by_tissue.csv).
+![Age prediction and eight selected SRC versus vehicle estimates with pointwise 95% bootstrap intervals](docs/assets/clock_tissue_contrasts.svg)
+
+Panel A shows how we calculated age deviation. Panel B shows the four
+tissues in each direction with the largest absolute estimate relative to
+the width of its CI. This selection serves only to display the results.
+The [full tissue table](docs/evidence/2026-09-26/rejuvenation_by_tissue.csv)
+includes animal counts and adjusted p-values for all 39 tissues.
+
+**Secondary summary across tissues.** We first averaged age deviations
+across each animal’s available tissues. Each group contributed eight animals.
+WTCs are wild-type human mesenchymal progenitor cells.
+
+| Contrast | Mean difference (years) | Pointwise 95% bootstrap CI | Unadjusted permutation p-value |
+| --- | ---: | ---: | ---: |
+| SRC minus vehicle | +0.46 | −0.76 to 1.61 | 0.476 |
+| WTC minus vehicle | +0.73 | −0.51 to 1.86 | 0.313 |
+| SRC minus WTC | −0.27 | −1.17 to 0.59 | 0.617 |
+
+We resampled animals for the bootstrap and permuted treatment labels
+within sex. The intervals describe individual contrasts and hold the
+clock predictions fixed. They do not capture all uncertainty from model
+selection and training.
+
+[Across-tissue estimates](docs/evidence/2026-09-26/global_rejuvenation_summary.csv) ·
+[Study arm labels](docs/group_label_crosswalk.md)
 
 ## 3. Plasma State and Linkage
 
-The naming rule produces 24 candidate aliases among 32 plasma samples, but none
-is an author-confirmed cross-modal identity. The corrected run therefore has
-zero high-confidence overlapping animals and withholds plasma-to-tissue
-correlation. If the plasma columns are repeated measurements, a one-to-one
-match between columns and animals may not exist. A map from columns to
-specimens and animals, with acquisition records, would settle both questions.
-Until then, a conservative approach reporting plasma results at block level
-remains the most reasonable decision.
+**Which plasma protein differences appeared in both sexes?**
 
-**Replicate structure.** The 32 plasma columns form eight blocks of four, one
-per sex and group. After centering each protein, profiles within a block
-correlate at 0.81 on average (1,862 proteins with complete data), against -0.10
-for the same group in the other sex. The median share of a protein's variation
-is 42% between blocks, beyond what group and sex explain, and 7% within blocks.
-Within blocks, the two hemoglobin subunits (r = -0.48) and the three fibrinogen
-chains (r = -0.02 to 0.24) show no unusually strong positive association: every
-value is below 0.36, the 95th percentile of all protein pairs. Columns of the
-same block also tend to lack values for the same proteins: across all 3,608
-released rows, the mean Jaccard similarity of their missing-value sets is 0.49,
-against 0.29 for the same group in the other sex. These observations establish
-the block pattern, not its cause. Shared processing, pooling, repeated
-measurement, and biological similarity all remain possible. The released files
-do not say how the columns were produced, and the original article reports six
-to eight monkeys per group for its blood analyses. The current analysis
-therefore uses the block as its unit of description.
+For **61.9% of 2,706 protein accessions**, the SRC–vehicle difference
+had the same sign in females and males. For 384 accessions, abundance
+differed at least 1.5-fold in the same direction in both sexes.
 
-**Protein differences (primary result).** For each protein, the difference
-between block means is reported separately in females and males. For `GES - V`
-(SRC minus vehicle), 2,706 of the 3,047 protein accessions analyzed in
-September had at least two values in every block, a pragmatic coverage rule,
-and 2,068 had complete data. The female and male differences pointed the same
-way for 61.9% of the 2,706 and 64.9% of the 2,068. For 384 accessions, both
-sexes changed at least 1.5-fold in the same direction. For `WT - V` (WTC minus
-vehicle), the sexes agreed in direction for 42.7% of 2,909 accessions. These
-are descriptions of the released matrix. Agreement between sexes can also arise
-from processing shared by both blocks of a group, and animal-level uncertainty
-cannot be estimated from the released records.
+The 32 columns of `OMIX007581` form eight blocks of four highly correlated
+profiles, one block per sex and study arm. The public records do not specify
+which columns represent independent animals. The block differences are
+descriptive. Shared processing could also produce agreement between sexes.
 
-Five proteins illustrate the largest consistent `GES - V` differences:
+### Differences between blocks
 
-| Protein | Accession | `GES - V`, female / male (log2) | `WT - V`, female / male (log2) | Annotated location |
+Within each sex we compared mean log₂ abundance between study arms.
+For each contrast we considered the accessions included in the original
+column-level analysis. Eligible accessions had at least two observed values
+in each of the four blocks compared. Complete accessions had all 16 values.
+
+| Contrast | Eligible accessions | Same sign (eligible) | Complete accessions | Same sign (complete) |
+| --- | ---: | ---: | ---: | ---: |
+| SRC minus vehicle | 2,706 | 61.9% | 2,068 | 64.9% |
+| WTC minus vehicle | 2,909 | 42.7% | 2,358 | 43.0% |
+| SRC minus WTC | 2,643 | 63.5% | 2,027 | 66.3% |
+
+The [group-label crosswalk](docs/group_label_crosswalk.md) explains how
+we mapped `GES`, `WT`, and `V` to SRC, WTC, and vehicle using several public
+sources. These group assignments cannot identify individual animals across
+assays. The original normalization of the plasma matrix remains unverified.
+
+[Contrast summary](docs/evidence/2026-12-22/plasma_block_contrast_summary.csv)
+
+### Examples of consistent differences
+
+The following five proteins had the largest consistent SRC–vehicle
+differences under the selection rule below. Values are differences in
+mean log₂ abundance for females (F) and males (M).
+
+| Protein | Accession | SRC − vehicle, F / M | WTC − vehicle, F / M | Annotated location |
 |---|---|---:|---:|---|
-| FCN3 | A0A2K5V473 | +3.87 / +2.34 | +0.03 / -0.34 | Secreted |
-| ANO10 | A0A2K5VZ73 | -1.65 / -1.56 | -0.44 / +0.06 | Membrane |
-| USO1 | A0A2K5WJK0 | -1.51 / -1.45 | -0.14 / +1.28 | Cytosol, Golgi |
-| C1QA | A0A2K5WJV6 | +1.44 / +1.45 | -0.03 / -0.57 | Secreted |
-| ANGPTL3 | A0A2K5UDC5 | +1.43 / +1.80 | +0.44 / -0.51 | Secreted |
+| FCN3 | A0A2K5V473 | +3.87 / +2.34 | +0.03 / −0.34 | Secreted |
+| ANO10 | A0A2K5VZ73 | −1.65 / −1.56 | −0.44 / +0.06 | Membrane |
+| USO1 | A0A2K5WJK0 | −1.51 / −1.45 | −0.14 / +1.28 | Cytosol, Golgi |
+| C1QA | A0A2K5WJV6 | +1.44 / +1.45 | −0.03 / −0.57 | Secreted |
+| ANGPTL3 | A0A2K5UDC5 | +1.43 / +1.80 | +0.44 / −0.51 | Secreted |
 
-They were selected by a rule fixed before the ranking was inspected and without
-using p-values: complete data in all 32 columns, a gene symbol assigned to one
-accession, the same direction in both sexes, and no hemoglobin, red-cell,
-platelet, keratin, or immunoglobulin protein. The 999 eligible accessions were
-ranked by the smaller of their two sex-specific differences. Choosing the
-largest differences tends to overstate their size. Locations are UniProt
-annotations. ANO10 and USO1 are not classical secreted proteins, so sample
-handling or protein identification may explain their signal. All five are
-candidates for follow-up, not validated biomarkers.
+We ranked 999 eligible accessions by the smaller of the two absolute
+sex-specific differences. The rule, set before ranking, required data in all
+32 columns, a gene symbol unique to one accession, and agreement in direction.
+It excluded hemoglobin, red-cell, platelet, keratin and immunoglobulin proteins
+and used no p-values.
 
-The September sample-level analysis is kept as a documented sensitivity
-analysis and is described after the age-state axis. The original
-normalization of OMIX007581 is still unverified
-(`SOURCE_VERIFICATION_PENDING`).
+Selecting large differences can exaggerate their magnitude. The UniProt
+locations of ANO10 and USO1 raise the possibility that handling or protein
+identification contributed to their signals. All five proteins require
+independent validation before use as biomarkers.
 
-**Age-state axis.** The reference-trained plasma PC1 explains 50.4% of the
-variance of the selected reference proteins. Using the September scores
-without refitting, the SRC-minus-vehicle shift between block means was -3.63
-axis units in females and -0.03 in males. The old-vehicle-minus-young
-difference was +10.0 in females and -7.7 in males, so this fitted axis does
-not separate old from young consistently. The shifts are descriptive and are
-not tested.
+[Example proteins](docs/evidence/2026-12-22/plasma_block_example_proteins.csv) ·
+[Selection rule](src/plasma_block_evidence.py)
 
-**Sensitivity analysis 1: columns as independent animals.** The September run
-analyzed the same three contrasts with each of the 32 columns treated as a
-separate animal. Each protein was fitted by ordinary least squares on log2
-abundance, with treatment group and sex as terms (4, 13, and 4 accessions
-across the three contrasts had one sex only and no sex term),
-heteroskedasticity-robust (HC3) standard errors, and Benjamini–Hochberg
-correction within each contrast. A protein needed at least three observed
-values per group. This analysis is retained because it answers a specific
-question: what would the evidence be if every column were an independent
-animal? Its p-values are valid only under that assumption.
+### Plasma age profile
 
-The sample-level effect estimates the average of the female and male
-differences. On the 2,068 `GES - V` accessions with complete data, the two
-values agree to rounding; with missing values they can differ by up to 0.49
-log2 units. The sample-level analysis adds a measure of uncertainty based on
-variation among columns. Of the 1,333 `GES - V` accessions below FDR 0.05,
-1,292 met the block coverage rule, and 95% of those changed in the same
-direction in both sexes. The sample-level model favors such proteins by
-construction, because disagreement between sexes enlarges its error term. Its
-direction-stability check, in which all 250 tested accessions kept their sign,
-resampled columns within blocks. It therefore measured how stable the estimate
-is to resampling columns, not whether animals agree.
+The first principal component explained 50.4% of the variance in 50
+selected proteins among young and vehicle controls. Applying the same
+component to all groups, we found opposite directions for the age contrast
+in females and males. The scores did not consistently separate age groups.
 
-The sample-level counts overstate the evidence if the columns are actually
-repeats. They could become the appropriate basis for inference only if the
-depositors confirm that each column is a separate animal, and shared
-processing within blocks would then still need to be modeled. The September
-age-axis estimate (`-1.69`; 95% CI `-4.20` to `0.56`; `p = 0.068`) carries
-the same condition. Its permutation test also held the axis fixed, although
-vehicle columns helped fit and orient it.
+| Difference between block means (score units) | Females | Males |
+| --- | ---: | ---: |
+| SRC minus vehicle | −3.63 | −0.03 |
+| Older vehicle controls minus young controls | +10.0 | −7.7 |
 
-**Sensitivity analysis 2: blocks as independent units.** This calculation
-treats the female and male differences as two independent measurements of
-one treatment effect and tests their mean on one degree of freedom, with
-Benjamini–Hochberg correction over the same September accessions. It answers
-a different question: would the differences stand out if the blocks were the
-independent units? Its p-values are valid only if the two differences are
-independent and normal with a common mean and variance, which one block per
-sex and group cannot verify. A true sex-specific response makes the test
-less sensitive. A technical shift shared by both sexes of a group makes it
-reject too often. No accession passed correction in any contrast. With one
-degree of freedom, that result is not evidence that treatment had no effect.
+[Reference fit](docs/evidence/2026-09-26/plasma_age_axis_summary.csv) ·
+[Scores by block](docs/evidence/2026-12-22/plasma_age_axis_by_block.csv)
 
-| | Primary: descriptive block differences | Sensitivity 1: columns independent | Sensitivity 2: blocks independent |
-|---|---|---|---|
-| Question | What differs in the released matrix, by sex? | What if every column were an animal? | What if every block were an independent unit? |
-| Condition for valid p-values | No p-values reported | Independent columns | Independent, comparable sex differences |
-| Units per group | 2 blocks, described | 8 | 2 |
-| Degrees of freedom for error | None | 13 with complete data | 1 |
-| `GES - V` below FDR 0.05 | Not tested | 1,333 of 3,047 | 0 of 2,706 |
-| `WT - V` below FDR 0.05 | Not tested | 489 of 3,166 | 0 of 2,909 |
-| `GES - WT` below FDR 0.05 | Not tested | 1,398 of 3,037 | 0 of 2,643 |
+### Sensitivity to the choice of independent unit
 
-The two sensitivity analyses give very different counts because they assume
-different independent units, and the block test has very little power. The
-released records cannot say which assumption holds, so neither supports a
-significance claim.
+The number of proteins below the statistical threshold depended strongly
+on whether we treated columns or blocks as independent. The public records
+cannot verify either assumption, and the block test has very little power.
+Neither analysis establishes differences between animals.
 
-Block-level evidence from the [contrast summary](docs/evidence/2026-12-22/plasma_block_contrast_summary.csv),
-[replicate structure](docs/evidence/2026-12-22/plasma_replicate_structure.csv),
-[example proteins](docs/evidence/2026-12-22/plasma_block_example_proteins.csv), and
-[age axis by block](docs/evidence/2026-12-22/plasma_age_axis_by_block.csv).
+Counts show accessions below a 5% false discovery rate (FDR) threshold
+after Benjamini–Hochberg correction within each contrast, out of all
+accessions tested. The primary analysis reports only descriptive differences.
 
-September evidence from the [linkage audit](docs/evidence/2026-09-26/linkage_qc_report.csv),
-[plasma axis summary](docs/evidence/2026-09-26/plasma_age_axis_summary.csv),
-[correlation status](docs/evidence/2026-09-26/plasma_age_axis_delta_age_correlation.csv),
-and [primary protein contrast summary](docs/evidence/2026-09-26/plasma_primary_contrast_summary.json).
+| Contrast | Independent columns | Independent blocks |
+| --- | ---: | ---: |
+| SRC minus vehicle | 1,333 of 3,047 | 0 of 2,706 |
+| WTC minus vehicle | 489 of 3,166 | 0 of 2,909 |
+| SRC minus WTC | 1,398 of 3,037 | 0 of 2,643 |
+
+<details>
+<summary>Evidence for the block structure</summary>
+
+After centering each of 1,862 proteins with complete data, the mean
+correlation between profiles was 0.81 within blocks and −0.10 across sexes
+in the same arm. The median share of variation attributable to the
+group-by-sex interaction was 42%, compared with 7% within blocks.
+
+Missing values also clustered. Across all 3,608 released rows, the mean
+Jaccard similarity between sets of missing proteins was 0.49 within blocks
+and 0.29 across sexes in the same arm. Within blocks, correlations between
+hemoglobin subunits (−0.48) and between fibrinogen chains (−0.02 to 0.24)
+were below the 95th percentile across protein pairs (0.36).
+
+Shared processing, pooling, repeated measurements and biological similarity
+could all contribute. The paper reports six to eight monkeys per group for
+blood analyses. That count cannot identify the specimens behind each column.
+
+[Replicate diagnostics](docs/evidence/2026-12-22/plasma_replicate_structure.csv)
+
+</details>
+
+<details>
+<summary>Models, assumptions and checks for the two sensitivity analyses</summary>
+
+**Independent columns.** The original analysis treated eight columns per arm
+as separate animals. Each protein needed at least three measurements per
+arm. We fitted ordinary least squares models of log₂ abundance with group
+and sex terms and HC3 robust standard errors. With complete data, the model
+had 13 residual degrees of freedom. Only one sex was represented for 4, 13
+and 4 accessions, respectively, in the order shown above. Those fits omitted
+the sex term.
+
+For the 2,068 complete SRC–vehicle comparisons, the fitted contrast agreed
+to rounding with the average of the two sex-specific differences. With
+missing data the estimates differed by up to 0.49 log₂ units. Of the 1,333
+accessions below the FDR threshold, 1,292 met the block coverage rule and
+95% of those agreed in direction across sexes. Disagreement can inflate the
+model’s error estimate. All 250 accessions checked by bootstrap retained
+their direction when columns were resampled within blocks. This measures
+stability to resampling columns and cannot establish agreement among animals.
+
+The corresponding difference in median plasma scores was −1.69 units
+(95% CI −4.20 to 0.56, permutation p = 0.068). The permutation held the
+component fixed even though vehicle columns helped fit and orient it.
+Shared processing could induce dependence even if every column came
+from a different animal.
+
+**Independent blocks.** The second analysis used the female and male
+differences as two independent observations of a common effect. A one-sample
+t-test with one degree of freedom assumes normally distributed differences
+with a common mean and variance. One block per sex and arm cannot verify
+these assumptions. Sex-specific responses can reduce power, while shared
+processing can inflate false positives. Zero discoveries cannot rule out
+a treatment effect.
+
+[Original column analysis](docs/evidence/2026-09-26/plasma_primary_contrast_summary.json) ·
+[Comparison of assumptions](docs/evidence/2026-12-22/plasma_block_contrast_summary.csv)
+
+</details>
 
 ## 4. Linked Mediation
 
-The [linkage check](docs/evidence/2026-09-26/estimability_report.csv) reports
-zero confirmed animal links and records `PLASMA_BULK_ANIMAL_LINKAGE_MISSING`.
-The [mediation output](docs/evidence/2026-09-26/mediation_summary.csv) records
-`CONFIG_DISABLED`, the default setting used for the full run.
+**Can we test whether plasma proteins mediate the tissue response to SRCs?**
 
-Earlier estimates based on sample names are retained in the repository history.
-A validated animal key would let the workflow assess whether mediation is
-estimable. A causal interpretation would still require the assumptions in
-the [inference framework](docs/inference_framework.md).
+Sample names suggested 24 possible matches among 32 plasma columns.
+**None was confirmed.** Without confirmed matches, we could not estimate
+the correlation between plasma scores and tissue age deviation or test
+mediation (`PLASMA_BULK_ANIMAL_LINKAGE_MISSING`). The mediation model
+was also disabled in the full run (`CONFIG_DISABLED`).
+
+Records linking acquisition runs to specimens and specimens to animals
+would clarify the plasma replicate structure. A verified animal key and
+enough matched animals would then allow us to assess whether mediation can
+be estimated. A causal interpretation would still require the assumptions
+in the [inference framework](docs/inference_framework.md).
+
+[Linkage audit](docs/evidence/2026-09-26/linkage_qc_report.csv) ·
+[Correlation status](docs/evidence/2026-09-26/plasma_age_axis_delta_age_correlation.csv) ·
+[Eligibility for mediation](docs/evidence/2026-09-26/estimability_report.csv) ·
+[Mediation status](docs/evidence/2026-09-26/mediation_summary.csv)
 
 ## 5. Cross-Species Exosome Alignment
 
-The primary response profile compares three organ-compatible pairs—kidney,
-liver, and skeletal muscle—and excludes whole mouse brain versus macaque
-hippocampus from the primary summary. Kidney and muscle point in the same
-direction across species. Liver points in opposite directions.
+**Did macaques given SRCs and mice given SRC-derived exosomes respond in
+the same direction?**
 
-| Component | Estimate | Uncertainty / test |
-|---|---:|---|
-| Direction cosine (C) | 0.73 | 95% bootstrap CI -0.89 to 0.99; permutation `p = 0.285` |
-| Relative response magnitude (R) | 2.56 | 95% bootstrap CI 0.55 to 5.51 |
-| Aligned response coefficient (A = C × R) | 1.87 | 95% bootstrap CI -2.01 to 3.09; permutation `p = 0.061` |
+The estimates agreed in direction for kidney and skeletal muscle and
+differed for liver. **Overall agreement was uncertain.** The three pairs
+represent comparable organs, with differences in anatomical sampling.
+We excluded whole mouse brain versus macaque hippocampus from the primary
+comparison.
 
-The direction and alignment intervals both cross zero. The comparison
-generates a hypothesis about shared responses across the three tissues.
+We compared each intervention with its own vehicle group using age
+deviation in macaques and predicted age in mice (`OMIX009283`). We
+standardized the differences using Hedges’ g and gave each organ pair
+equal weight. The bootstrap kept each macaque’s tissues together. Mouse
+samples were resampled within tissue, arm and sex because animal identities
+across mouse tissues were unconfirmed.
 
-Evidence from the [response profile](docs/evidence/2026-09-26/cross_species_response_alignment_summary.csv),
-[three tissue pairs](docs/evidence/2026-09-26/cross_species_response_alignment_by_tissue.csv),
-and [causal attribution status](docs/evidence/2026-09-26/exosome_fraction_summary.csv).
+| Measure across three pairs | Estimate | 95% bootstrap CI | Permutation p-value |
+| --- | ---: | ---: | ---: |
+| Direction cosine (C) | 0.73 | −0.89 to 0.99 | 0.285 |
+| Relative response magnitude (R) | 2.56 | 0.55 to 5.51 | — |
+| Aligned response coefficient (C × R) | 1.87 | −2.01 to 3.09 | 0.061 |
+
+The cosine measures how closely the two response profiles point in the
+same direction. R compares their magnitudes (mouse relative to macaque).
+The intervals for the cosine and the aligned coefficient both include zero.
+Neither measure estimates the fraction of a macaque response attributable
+to exosomes.
+
+[Organ pairs](docs/evidence/2026-09-26/cross_species_response_alignment_by_tissue.csv) ·
+[Response profile](docs/evidence/2026-09-26/cross_species_response_alignment_summary.csv) ·
+[Causal attribution](docs/evidence/2026-09-26/exosome_fraction_summary.csv)
 
 ## 6. Orthogonal Validation
 
-Methylation validation requires a map from the Mammal40 matrix's technical
-Sentrix identifiers to biological sample, tissue, group, sex, and age.
-The map is unavailable, so the workflow records
+**Can we check the tissue RNA findings against other macaque measurements?**
+
+We could not compare RNA and DNA methylation estimates of age. The
+Mammal40 dataset (`OMIX007582`) lacks a key connecting Sentrix identifiers
+to biological samples, tissue, group, sex and age. The workflow recorded
 `OMIX007582_SENTRIX_SAMPLE_SHEET_MISSING`.
 
-`OMIX009284` is auditable as PBMC single-cell RNA data, but its PBMC-only scope
-does not resolve cross-tissue exosome attribution. It remains a candidate for a
-separate immune-cell-state analysis.
+The single-cell RNA dataset `OMIX009284` covers peripheral blood
+mononuclear cells. It could support a separate study of immune cell states,
+but cannot resolve exosome attribution across tissues.
 
-See the [concordance status](docs/evidence/2026-09-26/multimodal_concordance_summary.csv),
-[Mammal40 sample-map audit](docs/OMIX007582_sample_map_audit.md), and
-[PBMC dataset audit](docs/OMIX009284_audit.md).
+[Concordance status](docs/evidence/2026-09-26/multimodal_concordance_summary.csv) ·
+[Methylation audit](docs/OMIX007582_sample_map_audit.md) ·
+[Single-cell data audit](docs/OMIX009284_audit.md)
+
+## Analysis provenance
+
+The [full analysis of 26 September 2026](docs/evidence/2026-09-26/README.md)
+used the corrected tissue RNA input. Its [manifest](docs/evidence/2026-09-26/manifest.json)
+records the inputs, settings, software versions and file checksums.
+
+The [plasma update of 22 December 2026](docs/evidence/2026-12-22/README.md)
+revisited the same plasma matrix and reused the original protein estimates
+and age scores. It supplies the block descriptions, example proteins and
+sensitivity comparison in Section 3. The other analyses were unchanged.
+The original column-level results remain a sensitivity analysis.
+
+[Plasma manifest](docs/evidence/2026-12-22/manifest.json) ·
+[Source data audit](docs/data_refresh.md) ·
+[Reproducibility guide](docs/reproducibility.md#validation)
 
 ## Biological priorities
 
-The corrected observations favor three specific follow-up questions:
-
-1. Can the strongest plasma protein changes be reproduced in an independent
-   cohort, once the replicate structure and upstream normalization of the
-   plasma matrix are clarified?
-2. Once macaque feature identities are recovered, do SRC-responsive genes and
-   pathways explain the discordant liver and aligned kidney/muscle responses?
-3. Does a directly matched SRC-Exo experiment in primates reproduce the
-   cross-species response profile, and can a validated animal key support
-   plasma-to-tissue association?
-
-Treatment contrasts for OMIX009654 and OMIX009655 require verified preparation
-labels. The [source audit](docs/data_refresh.md) lists the missing feature
-identities, preparation labels, and animal-level links.
+| Open question | What it requires |
+| --- | --- |
+| Do the plasma protein differences replicate? | Clarify the original normalization and replicate structure, then assess the differences in an independent cohort. |
+| Can plasma and tissue measurements be compared within animals? | Obtain a verified specimen-to-animal key and check overlap across study arms. |
+| Which genes or pathways might explain the tissue patterns? | Recover verified macaque RNA feature identities before comparing liver, kidney and muscle responses. |
+| Do SRC-derived exosomes reproduce the tissue response in primates? | A primate experiment comparing SRC-derived exosomes with matched controls would test this directly. |
+| Can the additional exosome datasets support treatment comparisons? | Verify preparation labels separately for `OMIX009654` and `OMIX009655` before assigning groups. |
